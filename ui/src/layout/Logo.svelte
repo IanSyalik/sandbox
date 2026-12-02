@@ -1,10 +1,10 @@
 <script lang="ts">
   import {t} from 'src/i18n'
-  interface Props {
-    [key: string]: any
-  }
+  import RabbitLogoMark from 'src/pages/rabbit/RabbitLogoMark.svelte'
 
-  let { ...props }: Props = $props();
+  let {class: className = 'h-7'}: {class?: string} = $props()
 </script>
 
-<img class="{props.class || 'h-7'}" src="{import.meta.env.BASE_URL}img/logo.png" title={t.title} alt="Codeborne logo">
+<span class="inline-flex text-gray-900 {className}" title={t.title}>
+  <RabbitLogoMark height="100%" title="Rabbit"/>
+</span>

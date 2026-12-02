@@ -1,10 +1,12 @@
 <script lang="ts">
   interface Props {
     size?: string;
+    /** set instead of size to scale by height (e.g. to fill a fixed-height box) */
+    height?: string;
     title?: string;
   }
 
-  let { size = '1em', title = 'Rabbit' }: Props = $props();
+  let { size = '1em', height, title = 'Rabbit' }: Props = $props();
 </script>
 
 <svg
@@ -12,7 +14,7 @@
   viewBox="0 0 363.683845 553.556557"
   role="img"
   aria-label={title}
-  style={`width: ${size}; height: auto; display: inline-block;`}
+  style={height ? `height: ${height}; width: auto; display: block;` : `width: ${size}; height: auto; display: inline-block;`}
 >
   <g transform="translate(-330.1924, -200.4441)" fill="currentColor">
     <path
