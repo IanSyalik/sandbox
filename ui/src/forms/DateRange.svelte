@@ -8,7 +8,11 @@
     class?: string
   }
 
-  let {from = $bindable(yesterday), until = $bindable(today), class: className = ''}: Props = $props()
+  // no fallbacks on bindable props: parents may bind to undefined fields
+  let {from = $bindable(), until = $bindable(), class: className = ''}: Props = $props()
+
+  if (!until) until = today
+  if (!from) from = yesterday
 </script>
 
 <div class={className}>

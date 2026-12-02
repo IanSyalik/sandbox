@@ -9,7 +9,7 @@
 
   let {
     label = "",
-    checked = $bindable(false),
+    checked = $bindable(),
     renderAsToggle = false,
     disabled,
     ...restProps

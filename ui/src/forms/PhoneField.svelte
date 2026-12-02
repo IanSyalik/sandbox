@@ -13,7 +13,7 @@
 
   let {
     label = undefined,
-    value = $bindable(''),
+    value = $bindable(),
     required = true,
     countryCode = '',
     ...rest
@@ -28,7 +28,8 @@
   async function onfocus(e: FormEvent) {
     if (!value) {
       value = areaPrefix
-      setTimeout(() => e.currentTarget?.setSelectionRange(value.length, value.length))
+      const end = areaPrefix.length
+      setTimeout(() => e.currentTarget?.setSelectionRange(end, end))
     }
   }
 

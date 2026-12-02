@@ -16,8 +16,8 @@
 
   let {
     month = $bindable(new Date().getMonth()),
-    since = $bindable(''),
-    until = $bindable(''),
+    since = $bindable(),
+    until = $bindable(),
     yearOption = '',
     months = $bindable([...Array(12).keys()].indexBy(m => m, m => format(new Date(2021, m)))),
     ...rest

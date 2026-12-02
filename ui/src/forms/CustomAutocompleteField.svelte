@@ -11,7 +11,7 @@
   }
 
   let {
-    query = $bindable(''),
+    query = $bindable(),
     options = [],
     optionMapper,
     onselected = undefined,

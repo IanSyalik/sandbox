@@ -21,7 +21,7 @@
     id,
     emptyOption = false,
     options,
-    value = $bindable(''),
+    value = $bindable(),
     required = true,
     disabled = false,
     select = $bindable(),
@@ -41,7 +41,7 @@
   })
 
   $effect.pre(() => {
-    if (emptyOption && !(options as any)[value]) value = ''
+    if (emptyOption && !(options as any)[value ?? '']) value = ''
   })
 </script>
 

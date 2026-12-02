@@ -12,7 +12,7 @@
 
   let {
     label = undefined,
-    value = $bindable(''),
+    value = $bindable(),
     unit = '',
     min = 0,
     maxlength = 10,

@@ -14,7 +14,7 @@
 
   let {
     label = undefined,
-    value = $bindable(''),
+    value = $bindable(),
     maxlength = 1000,
     rows = $bindable((value?.split('\n').length ?? 0) + 1),
     inBytes = false,
@@ -25,7 +25,7 @@
   const encoder = new TextEncoder()
 
   let textarea: HTMLTextAreaElement | undefined = $state()
-  let tooLong = $derived(inBytes ? encoder.encode(value).length > maxlength : value?.length > maxlength)
+  let tooLong = $derived(inBytes ? encoder.encode(value).length > maxlength : (value?.length ?? 0) > maxlength)
   $effect.pre(() => {
     textarea?.setCustomValidity(tooLong ? t.errors.tooLong : '')
   })

@@ -8,20 +8,21 @@
     [key: string]: any
   }
 
-  let { label = undefined, value = $bindable(''), required = true, ...rest }: Props = $props();
+  let { label = undefined, value = $bindable(), required = true, ...rest }: Props = $props();
 
   const prefix = 'https://'
 
   async function onfocus(e: FormEvent) {
     if (!value) {
       value = prefix
-      setTimeout(() => e.currentTarget?.setSelectionRange(value.length, value.length))
+      const end = prefix.length
+      setTimeout(() => e.currentTarget?.setSelectionRange(end, end))
     }
   }
 
   function onblur() {
     if (value == prefix) value = ''
-    value = value.replace(/#.*$/, '')
+    value = value?.replace(/#.*$/, '')
     if (value && !value.includes('://')) value = prefix + value
   }
 </script>

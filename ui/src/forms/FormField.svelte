@@ -22,7 +22,7 @@
   let {
     label,
     helpText = '',
-    value = $bindable(''),
+    value = $bindable(),
     validator,
     id,
     minlength = 0,
