@@ -17,7 +17,8 @@ export default defineConfig(({command}) => ({
       src: path.resolve(import.meta.dirname, './src'),
       i18n: path.resolve(import.meta.dirname, process.env.NODE_ENV == 'production' ? 'build/i18n' : 'i18n')
     },
-    conditions: isTest ? ['browser'] : []
+    // Vite 6+ replaces the default conditions when this is set, so only override it in tests
+    ...(isTest ? {conditions: ['browser']} : {})
   },
   plugins: [
     svelte(),
