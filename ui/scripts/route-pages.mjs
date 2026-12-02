@@ -4,7 +4,7 @@
 import {copyFileSync, readFileSync} from 'node:fs'
 
 const app = readFileSync('src/App.svelte', 'utf8')
-const routes = [...app.matchAll(/<Route\s+path="\/([\w-]+)"/g)].map(m => m[1])
+const routes = [...app.matchAll(/<Route\s+path="\/([\w-]+)[\/"]/g)].map(m => m[1])
 
 copyFileSync('build/index.html', 'build/404.html')
 for (const route of routes) copyFileSync('build/index.html', `build/${route}.html`)

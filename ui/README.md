@@ -11,7 +11,7 @@ Open http://localhost:8000 to view it in the browser.
 
 The page will reload if you make edits.
 
-### npm check
+### npm run check
 
 Will run svelte-check to validate all types with TypeScript.
 
