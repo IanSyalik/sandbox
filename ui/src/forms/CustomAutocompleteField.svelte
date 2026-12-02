@@ -1,9 +1,5 @@
-<script lang="ts">
-  import { run } from 'svelte/legacy';
-
+<script lang="ts" generics="T">
   import FormField from 'src/forms/FormField.svelte'
-
-  type T = $$Generic
 
   interface Props {
     query?: string;
@@ -25,9 +21,9 @@
 
   let selectedIndex = $state(-1)
   let showList = $state(false)
-  run(() => {
+  $effect.pre(() => {
     if (!query) selectedIndex = -1
-  });
+  })
 
   function navigateList(e: KeyboardEvent) {
     if (!options.length) return

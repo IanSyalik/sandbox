@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import FormField from 'src/forms/FormField.svelte'
   import Badge from 'src/components/Badge.svelte'
   import Icon from 'src/icons/Icon.svelte'
@@ -22,7 +20,7 @@
     onchange = undefined
   }: Props = $props();
 
-  let select: HTMLSelectElement = $state()
+  let select: HTMLSelectElement | undefined = $state()
 
   function remove(id: string) {
     values = values.filter(v => v != id)
@@ -30,13 +28,13 @@
   }
 
   function add() {
-    values = [...values ?? [], select.value]
+    values = [...values ?? [], select!.value]
     onchange?.(values)
   }
 
-  run(() => {
+  $effect.pre(() => {
     if (values) setTimeout(() => {if (select) select.selectedIndex = 0})
-  });
+  })
 </script>
 
 <FormField {label}>

@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { preventDefault } from 'svelte/legacy';
-
   import {onMount, tick} from 'svelte'
 
   import withLovePhoto from './with love.JPG?url'
@@ -196,7 +194,7 @@
           href="#hero"
           class="site-nav-logo-link"
           aria-label="Jaan and Jana — back to top"
-          onclick={preventDefault(() => scrollToSection('hero'))}
+          onclick={e => {e.preventDefault(); scrollToSection('hero')}}
         >
           <NotWeddingNavLogo/>
         </a>
@@ -206,7 +204,7 @@
             <a
               href={item.href}
               class="nav-link"
-              onclick={preventDefault(() => scrollToSection(item.href.slice(1)))}
+              onclick={e => {e.preventDefault(); scrollToSection(item.href.slice(1))}}
             >
               {item.label}
             </a>
@@ -255,7 +253,7 @@
           <a
             href={item.href}
             class="site-nav-mobile-link"
-            onclick={preventDefault(() => scrollToSection(item.href.slice(1)))}
+            onclick={e => {e.preventDefault(); scrollToSection(item.href.slice(1))}}
           >
             {item.label}
           </a>
@@ -302,7 +300,7 @@
         <a
           href="#day"
           class="nw-button nw-button-secondary"
-          onclick={preventDefault(() => scrollToSection('day'))}
+          onclick={e => {e.preventDefault(); scrollToSection('day')}}
         >
           Программа
         </a>

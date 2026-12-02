@@ -1,11 +1,15 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
   import icons from './icons'
   import './Icons.css'
 
-  export let name: string
-  export let size: 'xs' | 'sm' | '' | 'lg' = ''
-  export let strokeWidth: string = '2'
+  interface Props {
+    name: string
+    size?: 'xs' | 'sm' | '' | 'lg'
+    strokeWidth?: string
+    class?: string
+  }
+
+  let {name, size = '', strokeWidth = '2', class: className = ''}: Props = $props()
 </script>
 
-{@html icons[name]?.replace('<svg', `<svg class="icon shrink-0 ${name} ${size} ${$$props.class }" stroke-width=${strokeWidth} focusable="false"`) ?? 'NO-ICON-' + name}
+{@html icons[name]?.replace('<svg', `<svg class="icon shrink-0 ${name} ${size} ${className}" stroke-width=${strokeWidth} focusable="false"`) ?? 'NO-ICON-' + name}

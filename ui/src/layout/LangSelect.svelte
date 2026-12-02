@@ -1,15 +1,19 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
   import {lang, langs, rememberLang} from 'src/i18n'
   import SelectField from 'src/forms/SelectField.svelte'
 
-  export let location = window.location
+  interface Props {
+    location?: Location
+    class?: string
+  }
 
-  async function onchange(e: FormEvent) {
+  let {location = window.location, class: className = ''}: Props = $props()
+
+  async function onchange(e: Event & {currentTarget: HTMLSelectElement}) {
     const newLang = e.currentTarget.value
     rememberLang(newLang)
     location.href = location.pathname.replace(new RegExp(`^/${lang}(/|$)`), `/${newLang}$1`)
   }
 </script>
 
-<SelectField class="lang {$$props.class }" value={lang} options={langs.indexBy(l => l, l => l)} {onchange}/>
+<SelectField class="lang {className}" value={lang} options={langs.indexBy(l => l, l => l)} {onchange}/>

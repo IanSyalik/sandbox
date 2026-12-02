@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import {_} from 'src/i18n'
   import type {FlyParams} from 'svelte/transition'
   import {fade, fly} from 'svelte/transition'
@@ -23,13 +21,13 @@
     children
   }: Props = $props();
 
-  let modal: HTMLElement = $state()
-  run(() => {
+  let modal: HTMLElement | undefined = $state()
+  $effect(() => {
     if (modal) document.body.appendChild(modal)
-  });
-  run(() => {
+  })
+  $effect(() => {
     document.body.classList.toggle('modal-open', show)
-  });
+  })
 
   function close() {
     show = false

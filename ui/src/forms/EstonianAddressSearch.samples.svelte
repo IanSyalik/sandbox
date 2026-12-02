@@ -3,7 +3,7 @@
   import CheckboxField from 'src/forms/CheckboxField.svelte'
   import type {EstonianAddress} from 'src/api/estonianAddressRegister'
 
-  let address: EstonianAddress = $state()
+  let address: EstonianAddress | undefined = $state()
   let showApartments = $state(true)
   let searchApartments = $state(true)
   let showNonAddressObjects = $state(false)

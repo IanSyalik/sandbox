@@ -19,18 +19,18 @@
 
 <Router basepath={routerBasePath}>
   <div class="App min-h-screen flex flex-col">
-    <Route path="/" component={HomePage}/>
-    <Route path="/not-wedding" component={NotWeddingPage}/>
-    <Route path="/rabbit" component={RabbitPage}/>
-    <Route path="/samples/*path" >
-      {#snippet children({ params })}
-            {#await import('src/samples/SamplesPage.svelte')}
+    <Route path="/"><HomePage/></Route>
+    <Route path="/not-wedding"><NotWeddingPage/></Route>
+    <Route path="/rabbit"><RabbitPage/></Route>
+    <Route path="/samples/*path">
+      {#snippet children({params})}
+        {#await import('src/samples/SamplesPage.svelte')}
           <Spinner/>
         {:then samples}
           <samples.default path={params.path}/>
         {/await}
-                {/snippet}
-        </Route>
-    <Route component={NotFoundPage}/>
+      {/snippet}
+    </Route>
+    <Route><NotFoundPage/></Route>
   </div>
 </Router>

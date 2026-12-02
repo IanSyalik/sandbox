@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import {navigate} from 'src/i18n'
   import {user} from 'src/stores/auth'
   interface Props {
@@ -9,9 +7,9 @@
 
   let { children }: Props = $props();
 
-  run(() => {
+  $effect.pre(() => {
     if (!$user) navigate('login', {state: {from: location.pathname}, replace: true})
-  });
+  })
 </script>
 
 {#if $user}

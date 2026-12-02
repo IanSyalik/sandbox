@@ -10,7 +10,8 @@ describe('AutocompleteField', () => {
   it('autocompletes', async () => {
     vi.spyOn(api, 'get').mockResolvedValue([1, 2, 3])
 
-    const {container, component} = render(AutocompleteField, {apiPath: 'customers/search', optionMapper: (o: any) => o + '!'})
+    const props = $state({apiPath: 'customers/search', optionMapper: (o: any) => o + '!', selected: undefined as any})
+    const {container} = render(AutocompleteField, props)
     const input = await findInput('input')
     expect(input.getAttribute('list')).to.eq('customers-search-list')
     const datalist = container.querySelector('datalist')!!
@@ -26,10 +27,10 @@ describe('AutocompleteField', () => {
     expect(api.get).toHaveBeenCalledWith('customers/search?q=Cod%20')
     await act(() => api.get)
     expect([...datalist.options].map(o => o.value)).to.deep.eq(['1!', '2!', '3!'])
-    expect(component.selected).to.be.undefined
+    expect(props.selected).to.be.undefined
 
     await fillInput(input, '2!')
     vi.advanceTimersByTime(500)
-    expect(component.selected).to.eq(2)
+    expect(props.selected).to.eq(2)
   })
 })

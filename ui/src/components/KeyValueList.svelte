@@ -1,10 +1,17 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
-  export let size: '' | 'sm' | 'xs' = ''
+  import type {Snippet} from 'svelte'
+
+  interface Props {
+    size?: '' | 'sm' | 'xs'
+    class?: string
+    children?: Snippet
+  }
+
+  let {size = '', class: className = '', children}: Props = $props()
 </script>
 
-<div class="key-value-list {size} {$$props.class}">
-  <slot/>
+<div class="key-value-list {size} {className}">
+  {@render children?.()}
 </div>
 
 <style lang="postcss" global>

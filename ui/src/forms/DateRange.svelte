@@ -1,16 +1,17 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
   import FormField from 'src/forms/FormField.svelte'
   import {today, yesterday} from '../i18n'
 
-  export let from: string
-  export let until: string
+  interface Props {
+    from?: string
+    until?: string
+    class?: string
+  }
 
-  if (!until) until = today
-  if (!from) from = yesterday
+  let {from = $bindable(yesterday), until = $bindable(today), class: className = ''}: Props = $props()
 </script>
 
-<div class={$$props.class }>
+<div class={className}>
   <div class="md:flex align-items-center">
     <FormField type="date" bind:value={from}/>
     <span class="mx-1 my-2">-</span>

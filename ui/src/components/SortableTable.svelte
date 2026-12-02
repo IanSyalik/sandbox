@@ -1,26 +1,51 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
-<script lang="ts">
+<script lang="ts" generics="T extends Record<string, any>">
+  import type {Snippet} from 'svelte'
   import {dt, t} from 'src/i18n'
   import Spinner from 'src/components/Spinner.svelte'
   import {debounce} from 'src/shared/debounce'
 
   type Column = keyof T | '' | false | undefined
   type Field = Column | ((item: T) => any)
-  type T = $$Generic
 
-  export let id: string|undefined = undefined
-  export let items: T[]|undefined
-  export let labels: Record<string, any> = {}
-  export let columns: (Column | [string, Field])[]
-  export let rightAlignFrom: keyof T | number | undefined = undefined
-  export let rightAlign: (Column | string)[] = []
-  export let sortedBy: Field = undefined, asc = 1
-  export let renderMax = 100
+  interface Props {
+    id?: string
+    items: T[] | undefined
+    labels?: Record<string, any>
+    columns: (Column | [string, Field])[]
+    rightAlignFrom?: keyof T | number
+    rightAlign?: (Column | string)[]
+    sortedBy?: Field
+    asc?: number
+    renderMax?: number
+    class?: string
+    /** custom row rendering; defaults to one cell per column */
+    children?: Snippet<[{item: T, i: number}]>
+    thead?: Snippet
+    tfoot?: Snippet
+  }
 
-  $: fields = columns.map(c => c instanceof Array ? c[1] ?? c[0] : c) as Field[]
-  $: columnLabels = columns.map(c => c instanceof Array ? c[0] : c) as (string|undefined)[]
-  $: if (rightAlignFrom) rightAlign = columnLabels.slice(typeof rightAlignFrom == 'number' ? rightAlignFrom : fields.indexOf(rightAlignFrom))
-  $: rightAlignIndices = new Set(rightAlign.map(c => columnLabels.indexOf(c as string)))
+  let {
+    id,
+    items = $bindable(),
+    labels = {},
+    columns,
+    rightAlignFrom,
+    rightAlign = [],
+    sortedBy = $bindable(),
+    asc = $bindable(1),
+    renderMax = $bindable(100),
+    class: className = '',
+    children,
+    thead,
+    tfoot
+  }: Props = $props()
+
+  let fields = $derived(columns.map(c => c instanceof Array ? c[1] ?? c[0] : c) as Field[])
+  let columnLabels = $derived(columns.map(c => c instanceof Array ? c[0] : c) as (string|undefined)[])
+  let rightAligned = $derived(rightAlignFrom
+    ? columnLabels.slice(typeof rightAlignFrom == 'number' ? rightAlignFrom : fields.indexOf(rightAlignFrom))
+    : rightAlign)
+  let rightAlignIndices = $derived(new Set(rightAligned.map(c => columnLabels.indexOf(c as string))))
 
   function get(item: T, by: Field) {
     const v = by instanceof Function ? by(item) : by && item[by]
@@ -44,25 +69,27 @@
     return overflow == 'auto' || overflow == 'scroll' ? el : findScrollParent(el.parentElement)
   }
 
-  let scrollable: HTMLElement
+  let scrollable: HTMLElement | undefined = $state()
   function renderMoreOnScroll(el: HTMLElement) {
-    scrollable = findScrollParent(el)
+    const container = findScrollParent(el)
+    scrollable = container
 
     const onScroll = debounce(() => {
         if (!items || renderMax >= items.length) return
-        const scrollMax = scrollable.scrollHeight - scrollable.clientHeight * 1.2
-        if (scrollable.scrollTop >= scrollMax) {
+        const scrollMax = container.scrollHeight - container.clientHeight * 1.2
+        if (container.scrollTop >= scrollMax) {
           renderMax = items.length
-          queueMicrotask(() => scrollable.scrollTo(0, scrollable.scrollHeight))
-        } else if (scrollable.scrollTop + scrollable.clientHeight > scrollMax) renderMax += 50
+          queueMicrotask(() => container.scrollTo(0, container.scrollHeight))
+        } else if (container.scrollTop + container.clientHeight > scrollMax) renderMax += 50
       }, 300)
 
-    ;(scrollable === document.documentElement ? window : scrollable).addEventListener('scroll', onScroll)
-    return {destroy: () => scrollable.removeEventListener('scroll', onScroll)}
+    const target = container === document.documentElement ? window : container
+    target.addEventListener('scroll', onScroll)
+    return {destroy: () => target.removeEventListener('scroll', onScroll)}
   }
 </script>
 
-<div class="-mx-4 overflow-x-auto md:mx-0 md:overflow-visible {$$props.class }" use:renderMoreOnScroll>
+<div class="-mx-4 overflow-x-auto md:mx-0 md:overflow-visible {className}" use:renderMoreOnScroll>
   <div class="min-w-full pb-3">
     <table {id}>
       <thead>
@@ -82,19 +109,21 @@
         {/each}
       </tr>
       {#if items}
-        <slot name="thead"/>
+        {@render thead?.()}
       {/if}
       </thead>
       <tbody>
       {#if items}
         {#each items.slice(0, renderMax) as item, i (item['id'] ?? i)}
-          <slot {item} {i}>
+          {#if children}
+            {@render children({item, i})}
+          {:else}
             <tr>
               {#each fields as f, fi}
                 <td class:text-right={rightAlignIndices.has(fi)}>{get(item, f)}</td>
               {/each}
             </tr>
-          </slot>
+          {/if}
         {:else}
           <tr>
             <td colspan={columns.length} class="text-center">{t.general.noItems}</td>
@@ -114,7 +143,7 @@
       {/if}
       </tbody>
       {#if items?.length}
-        <slot name="tfoot"/>
+        {@render tfoot?.()}
       {/if}
     </table>
   </div>

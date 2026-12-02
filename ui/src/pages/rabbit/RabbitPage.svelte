@@ -135,9 +135,9 @@
 
   const frameImages: (FrameImage | null)[] = new Array(TOTAL_FRAMES).fill(null)
 
-  let canvas: HTMLCanvasElement = $state()
+  let canvas!: HTMLCanvasElement
   let ctx: CanvasRenderingContext2D | null = null
-  let scrollContainer: HTMLElement = $state()
+  let scrollContainer!: HTMLElement
   let progress = $state(0)
   let isReady = $state(false)
   let isRevealed = $state(false)

@@ -1,15 +1,9 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import FormField from './FormField.svelte'
   import api from 'src/api/api'
   import {debounce} from '../shared/debounce'
 
   type T = any
-
-
-  if (rest.autofocus == undefined) rest.autofocus = true
-  else if (rest.autofocus == false) rest.autofocus = undefined
 
   let matches: T[] = []
   let options: string[] = $state([])
@@ -23,6 +17,7 @@
     selectSingleMatch?: boolean;
     onselected?: ((selected: T) => void) | undefined;
     id?: any;
+    autofocus?: boolean;
     [key: string]: any
   }
 
@@ -35,6 +30,7 @@
     selectSingleMatch = true,
     onselected = undefined,
     id = apiPath.replace('/', '-'),
+    autofocus = true,
     ...rest
   }: Props = $props();
 
@@ -63,12 +59,12 @@
     }
   }
 
-  run(() => {
+  $effect.pre(() => {
     onQueryChange(query)
-  });
+  })
 </script>
 
-<FormField {label} type="search" bind:value={query} list="{id}-list" autocomplete="off" {...rest}/>
+<FormField {label} type="search" bind:value={query} list="{id}-list" autocomplete="off" autofocus={autofocus || undefined} {...rest}/>
 <datalist id="{id}-list">
   {#each options as o}
     <option>{o}</option>

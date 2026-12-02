@@ -1,4 +1,5 @@
 <script lang="ts">
+  import {untrack} from 'svelte'
   import SelectField from './SelectField.svelte'
   import {lang} from '../i18n'
 
@@ -21,8 +22,11 @@
     months = $bindable([...Array(12).keys()].indexBy(m => m, m => format(new Date(2021, m)))),
     ...rest
   }: Props = $props();
-  if (yearOption) months['year'] = yearOption
-  setMonth(month as string)
+  // initial setup only: yearOption is not expected to change
+  untrack(() => {
+    if (yearOption) months['year'] = yearOption
+    setMonth(month as string)
+  })
 
   function setMonth(m: string) {
     let date = new Date()
@@ -35,4 +39,4 @@
   }
 </script>
 
-<SelectField options={months} bind:value={month} onchange={(e: FormEvent) => setMonth(e.currentTarget?.['value'])} {...rest}/>
+<SelectField options={months} bind:value={month} onchange={e => setMonth(e.currentTarget.value)} {...rest}/>

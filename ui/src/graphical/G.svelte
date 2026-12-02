@@ -1,13 +1,28 @@
-<!-- @migration-task Error while migrating Svelte code: Can't migrate code with afterUpdate. Please migrate by hand. -->
 <script lang="ts">
-  import {afterUpdate} from 'svelte'
+  import type {Snippet} from 'svelte'
+  import type {SVGAttributes} from 'svelte/elements'
 
-  export let width: number = 0
-  export let height: number = 0
+  interface Props extends SVGAttributes<SVGGElement> {
+    /** bounding box of the rendered content, for the parent to bind to */
+    width?: number
+    height?: number
+    children?: Snippet
+  }
 
-  let g: SVGGraphicsElement
+  let {width = $bindable(0), height = $bindable(0), children, ...rest}: Props = $props()
 
-  afterUpdate(() => g && ({width, height} = g.getBBox()))
+  let g: SVGGElement | undefined = $state()
+
+  // re-measure whenever the content changes (replaces Svelte 4 afterUpdate)
+  $effect(() => {
+    if (!g) return
+    const el = g
+    const measure = () => ({width, height} = el.getBBox())
+    measure()
+    const observer = new MutationObserver(measure)
+    observer.observe(el, {subtree: true, childList: true, characterData: true, attributes: true})
+    return () => observer.disconnect()
+  })
 </script>
 
-<g {...$$restProps} bind:this={g}><slot/></g>
+<g {...rest} bind:this={g}>{@render children?.()}</g>

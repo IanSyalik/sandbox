@@ -7,7 +7,7 @@
     SEK: 'Swedish krona'
   }
 
-  let currency: keyof typeof currencies = $state()
+  let currency: keyof typeof currencies | undefined = $state()
 </script>
 
 <RadioButton bind:value={currency}

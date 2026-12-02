@@ -14,8 +14,9 @@ const preprocess = sveltePreprocess({
 })
 
 module.exports = {
-  compilerOptions: {
-    accessors: true
+  // Project components are written in runes mode; dependencies (e.g. svelte-routing) keep their own mode.
+  vitePlugin: {
+    dynamicCompileOptions: ({filename}) => filename.includes('node_modules') ? undefined : {runes: true}
   },
   preprocess,
   onwarn: (warning, handler) => {

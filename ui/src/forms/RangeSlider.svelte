@@ -1,12 +1,16 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
-  export let value: number
-  export let min: number
-  export let max: number
-  export let step = 1
+  interface Props {
+    value: number
+    min: number
+    max: number
+    step?: number
+    class?: string
+  }
+
+  let {value = $bindable(), min, max, step = 1, class: className = ''}: Props = $props()
 </script>
 
-<div class="text-sm text-muted flex items-center {$$props.class }">
+<div class="text-sm text-muted flex items-center {className}">
   {min}
   <input type="range" class="mx-3 w-full h-3 rounded-xl" bind:value {min} {max} {step}>
   {max}

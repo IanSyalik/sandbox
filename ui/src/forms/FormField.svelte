@@ -1,24 +1,50 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
+  import type {Snippet} from 'svelte'
+  import type {HTMLInputAttributes} from 'svelte/elements'
   import {t} from 'src/i18n'
 
-  export let label: string | undefined = undefined
-  export let helpText = ''
-  export let value: string | number = ''
-  export let validator: ((value: string) => string) | undefined = undefined
-  export let id = label?.replace(/\./g, '-')
+  interface Props extends Omit<HTMLInputAttributes, 'value' | 'children'> {
+    label?: string
+    helpText?: string
+    value?: string | number | null
+    validator?: (value: string) => string
+    id?: string
+    minlength?: number
+    maxlength?: number
+    required?: boolean
+    class?: string
+    /** replaces the default <input>; receives the field id */
+    children?: Snippet<[{id: string | undefined}]>
+    /** rendered after the default <input> */
+    after?: Snippet
+  }
 
-  export let minlength = 0
-  export let maxlength = 100
-  export let required = true
+  let {
+    label,
+    helpText = '',
+    value = $bindable(''),
+    validator,
+    id,
+    minlength = 0,
+    maxlength = 100,
+    required = true,
+    class: className = '',
+    children,
+    after,
+    ...rest
+  }: Props = $props()
 
-  let input: HTMLInputElement
-  $: if (input && validator) input.setCustomValidity(validator(value as string))
+  let fieldId = $derived(id ?? label?.replace(/\./g, '-'))
+
+  let input: HTMLInputElement | undefined = $state()
+  $effect(() => {
+    if (input && validator) input.setCustomValidity(validator(value as string))
+  })
 </script>
 
-<div class="form-field {$$props.class}">
+<div class="form-field {className}">
   {#if label}
-    <label for={id}>
+    <label for={fieldId}>
       {label}
       {#if helpText}
         <!-- focusable so keyboard users can reach the help text -->
@@ -30,12 +56,14 @@
       {#if !required}<span class="text-muted">({t.general.optional})</span>{/if}
     </label>
   {/if}
-  <slot {id}>
+  {#if children}
+    {@render children({id: fieldId})}
+  {:else}
     <div class="flex relative">
-      <input {id} bind:this={input} bind:value {minlength} {maxlength} {required} {...$$restProps} class="">
-      <slot name="after"/>
+      <input id={fieldId} bind:this={input} bind:value {minlength} {maxlength} {required} {...rest} class="">
+      {@render after?.()}
     </div>
-  </slot>
+  {/if}
 </div>
 
 <style lang="postcss" global>

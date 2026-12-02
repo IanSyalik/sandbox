@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import {debounce} from 'src/shared/debounce'
   import {t} from 'src/i18n'
   import type {AddressSearch, EstonianAddress, EstonianAddressApartment} from 'src/api/estonianAddressRegister'
@@ -29,18 +27,18 @@
   let selectedApartment: EstonianAddress | undefined = $state()
   let selectedAddress: EstonianAddress | undefined = $state()
 
-  run(() => {
+  $effect.pre(() => {
     address = selectedApartment || selectedAddress
-  });
+  })
 
   let addresses: EstonianAddress[] = $state([])
   let apartments: EstonianAddressApartment[] | undefined = $state()
 
   let query = $state(''), loading = $state(false)
   const debouncedSearch = debounce(search, 400)
-  run(() => {
+  $effect.pre(() => {
     debouncedSearch(query)
-  });
+  })
 
   async function search(query: string) {
     if (query.length > 2) {

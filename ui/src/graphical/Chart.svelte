@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run, preventDefault } from 'svelte/legacy';
-
   import G from 'src/graphical/G.svelte'
   import {setContext} from 'svelte'
   import {writable} from 'svelte/store'
@@ -50,17 +48,16 @@
   let deltaX = 0
   let isDragging = false
 
-  run(() => {
+  // chartWidth/chartHeight are bindable outputs for the parent, so they are written from an effect
+  $effect.pre(() => {
     chartWidth = width - widthLeft - widthRight - offset - offset
-  });
-  run(() => {
     chartHeight = height - heightTop - heightBottom - offset - offset
-  });
+  })
   let matrix = writable(new DOMMatrix())
   setContext('matrix',  matrix)
-  run(() => {
+  $effect.pre(() => {
     $matrix = new DOMMatrix().scale(chartWidth / windowWidth, chartHeight / windowHeight).translate(offsetX, windowHeight / 2)
-  });
+  })
   let screenToRealMatrix: DOMMatrix
 
   function startDrag(event: MouseEvent | TouchEvent) {
@@ -99,14 +96,14 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <svg {...rest}
-     onmousedown={preventDefault(startDrag)}
-     onmouseleave={preventDefault(endDrag)}
-     onmousemove={preventDefault(mousemove)}
-     onmouseup={preventDefault(endDrag)}
-     ontouchcancel={preventDefault(endDrag)}
-     ontouchend={preventDefault(endDrag)}
-     ontouchmove={preventDefault(mousemove)}
-     ontouchstart={preventDefault(startDrag)}
+     onmousedown={e => {e.preventDefault(); startDrag(e)}}
+     onmouseleave={e => {e.preventDefault(); endDrag(e)}}
+     onmousemove={e => {e.preventDefault(); mousemove(e)}}
+     onmouseup={e => {e.preventDefault(); endDrag(e)}}
+     ontouchcancel={e => {e.preventDefault(); endDrag(e)}}
+     ontouchend={e => {e.preventDefault(); endDrag(e)}}
+     ontouchmove={e => {e.preventDefault(); mousemove(e)}}
+     ontouchstart={e => {e.preventDefault(); startDrag(e)}}
      viewBox="0,0,{width},{height}"
      role="application"
 >

@@ -1,7 +1,5 @@
 <script>
   import TreeNav from './TreeNav.svelte';
-  import { preventDefault } from 'svelte/legacy';
-
   import {slide} from 'svelte/transition'
   import TreeNavLink from 'src/components/TreeNavLink.svelte'
   import Icon from 'src/icons/Icon.svelte'
@@ -24,7 +22,7 @@
 <div>
   <a href={'#'}
      class:expanded
-     onclick={preventDefault(toggle)}
+     onclick={e => {e.preventDefault(); toggle(e)}}
      class="flex items-center rounded-sm hover:bg-neutral-50 py-1 font-semibold"
   >
     <div class="transition-all duration-200 {expanded ? 'rotate-90' : 'rotate-0'}">

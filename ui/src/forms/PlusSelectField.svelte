@@ -1,18 +1,22 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
   import SelectField from 'src/forms/SelectField.svelte'
 
-  export let values: string[]
-  export let options: {[value: string|number]: string|number} | string[] | string | undefined
+  interface Props {
+    values: string[]
+    options: {[value: string|number]: string|number} | string[] | string | undefined
+    select?: HTMLSelectElement
+    class?: string
+    [key: string]: any
+  }
 
-  export let select: HTMLSelectElement
+  let {values, options, select = $bindable(), class: className = '', ...rest}: Props = $props()
   const selectId = Math.random().toString()
 
-  $: filteredOptions = Object.entries(options ?? {}).filter(o => !values?.includes(o[0]))
+  let filteredOptions = $derived(Object.entries(options ?? {}).filter(o => !values?.includes(o[0])))
 </script>
 
 {#if filteredOptions.length}
-  <SelectField id={selectId} bind:select options={filteredOptions.toObject()} value="" emptyOption="+" required={false} class={$$props.class} selectClass="plus" {...$$restProps}/>
+  <SelectField id={selectId} bind:select options={filteredOptions.toObject()} value="" emptyOption="+" required={false} class={className} selectClass="plus" {...rest}/>
 {/if}
 
 <style lang="postcss" global>

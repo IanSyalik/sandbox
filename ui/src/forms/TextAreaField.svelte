@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import {t} from 'src/i18n'
   import FormField from 'src/forms/FormField.svelte'
 
@@ -26,16 +24,16 @@
 
   const encoder = new TextEncoder()
 
-  let textarea: HTMLTextAreaElement = $state()
+  let textarea: HTMLTextAreaElement | undefined = $state()
   let tooLong = $derived(inBytes ? encoder.encode(value).length > maxlength : value?.length > maxlength)
-  run(() => {
+  $effect.pre(() => {
     textarea?.setCustomValidity(tooLong ? t.errors.tooLong : '')
-  });
+  })
 
-  run(() => {
+  $effect.pre(() => {
     const lines = value?.split('\n').length ?? 0
     if (lines > rows) rows = lines
-  });
+  })
 </script>
 
 <FormField {label} >

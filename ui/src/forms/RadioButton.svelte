@@ -1,12 +1,32 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
-  export let label: string
-  export let value: string | undefined
-  export let required = true
-  export let options: Record<string, string>
-  export let id = Math.floor(Math.random() * 100).toString()
+  import type {Snippet} from 'svelte'
+  import type {HTMLFieldsetAttributes} from 'svelte/elements'
 
-  $: if (value && options[value!] == undefined) value = undefined
+  interface Props extends Omit<HTMLFieldsetAttributes, 'children'> {
+    label: string
+    value?: string
+    required?: boolean
+    options: Record<string, string>
+    id?: string
+    class?: string
+    /** custom label for each option */
+    children?: Snippet<[{option: string}]>
+  }
+
+  let {
+    label,
+    value = $bindable(),
+    required = true,
+    options,
+    id = Math.floor(Math.random() * 100).toString(),
+    class: className = '',
+    children,
+    ...rest
+  }: Props = $props()
+
+  $effect.pre(() => {
+    if (value && options[value] == undefined) value = undefined
+  })
 
   function deselect(option?: string) {
     if (value === option) value = undefined
@@ -15,21 +35,20 @@
   const slugify = (str = '') => str.toLowerCase().replace(/ /g, '-').replace(/\./g, '')
 </script>
 
-<fieldset {...$$restProps} class="{$$props.class}" id={`group-${id}`} role="radiogroup">
+<fieldset {...rest} class={className} id={`group-${id}`} role="radiogroup">
   <legend id={`label-${id}`} class="w-full">{label}</legend>
-  {#each Object.entries(options) as [option, label]}
+  {#each Object.entries(options) as [option, optionLabel]}
     {@const oid = id + slugify(option)}
     <div class="flex items-center">
       <input id={oid} type="radio" {required} bind:group={value}
              onclick={() => deselect(option)}
              name={id} value={option}>
       <label for={oid}>
-        <slot option={option}>{label}</slot>
+        {#if children}{@render children({option})}{:else}{optionLabel}{/if}
       </label>
     </div>
   {/each}
 </fieldset>
-
 
 <style lang="postcss">
   @reference "./../global.css";

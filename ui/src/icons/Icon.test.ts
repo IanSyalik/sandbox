@@ -3,10 +3,8 @@ import Icon from './Icon.svelte'
 
 describe('Icon', () => {
   const name = 'x'
-  const focusable = true
-
   it('renders', async () => {
-    const {container} = render(Icon, {name, focusable})
+    const {container} = render(Icon, {name})
     expect(container.querySelector('svg.icon.x')).to.exist
   })
 })

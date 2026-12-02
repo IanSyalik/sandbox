@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import FormField from './FormField.svelte'
   import countries from 'i18n/countries.json'
   import type {CountryCode} from 'src/api/types'
@@ -22,9 +20,9 @@
   }: Props = $props();
 
   let areaCode = $derived(countries[countryCode as CountryCode]?.phoneAreaCode)
-  run(() => {
+  $effect.pre(() => {
     if (areaCode && value?.startsWith(areaCode)) value = '+' + value
-  });
+  })
   let areaPrefix = $derived(areaCode ? '+' + areaCode : '')
 
   async function onfocus(e: FormEvent) {

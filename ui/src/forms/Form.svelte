@@ -1,15 +1,23 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
-  import type {FormEventHandler} from 'svelte/elements'
+  import type {Snippet} from 'svelte'
+  import type {HTMLFormAttributes} from 'svelte/elements'
 
-  export let submit: FormEventHandler<HTMLFormElement>
+  interface Props extends HTMLFormAttributes {
+    submit: (e: SubmitEvent & {currentTarget: EventTarget & HTMLFormElement}) => any
+    validated?: boolean
+    children?: Snippet
+  }
 
-  export let validated = false
+  let {submit, validated = $bindable(false), class: className = 'spaced', children, ...rest}: Props = $props()
+
+  function onsubmit(e: SubmitEvent & {currentTarget: EventTarget & HTMLFormElement}) {
+    e.preventDefault()
+    submit(e)
+  }
 </script>
 
-<form on:invalid|capture={() => validated = true} class:validated
-      on:submit|preventDefault={submit} class={$$props.class ?? 'spaced'} {...$$restProps}>
-  <slot/>
+<form oninvalidcapture={() => validated = true} class:validated {onsubmit} class={className} {...rest}>
+  {@render children?.()}
 </form>
 
 <style lang="postcss" global>

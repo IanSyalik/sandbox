@@ -1,10 +1,17 @@
-<!-- @migration-task Error while migrating Svelte code: $$props is used together with named props in a way that cannot be automatically migrated. -->
 <script lang="ts">
+  import type {Snippet} from 'svelte'
+  import type {HTMLAnchorAttributes} from 'svelte/elements'
   import {navigate, path} from 'src/i18n'
 
-  export let to: string
-  export let target: string|undefined = undefined
-  export let label = ''
+  interface Props extends HTMLAnchorAttributes {
+    to: string
+    label?: string
+    children?: Snippet
+    /** rendered right after the link */
+    suffix?: Snippet
+  }
+
+  let {to, target, label = '', class: className = 'text-link', children, suffix, ...rest}: Props = $props()
 
   function clicked(e: Event) {
     if (target) return
@@ -13,7 +20,7 @@
   }
 </script>
 
-<a href={path(to)} onclick={clicked} {target} {...$$restProps} class={$$props.class ?? 'text-link'}>
-  <slot/>
+<a href={path(to)} onclick={clicked} {target} {...rest} class={className}>
+  {@render children?.()}
   <span>{label}</span>
-</a><slot name="suffix"/>
+</a>{@render suffix?.()}
