@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 const isTest = !!process.env.VITEST
 const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1]
 const base = process.env.BASE_PATH ?? (process.env.GITHUB_ACTIONS === 'true' && repoName ? `/${repoName}/` : '/')
+const version = process.env.VERSION ?? 'dev'
 
 // https://vitejs.dev/config/
 export default defineConfig(({command}) => ({
@@ -21,6 +22,7 @@ export default defineConfig(({command}) => ({
   plugins: [
     svelte(),
     tailwindcss(),
+    {name: 'html-version', transformIndexHtml: html => html.replaceAll('$VERSION', version)},
     // type-check in the background while developing; CI runs `npm run check` separately
     command === 'serve' && !isTest && run({
       input: [
