@@ -4,13 +4,13 @@
   "compilerOptions": {
     "target": "esnext",
     "module": "esnext",
-    "baseUrl": ".",
     "paths": {
-      "src/*": ["./src/*"]
+      "src/*": ["./src/*"],
+      "i18n/*": ["./i18n/*"]
     },
-    /* noEmit - vite/esbuild builds (emits) files, not tsc */
+    /* noEmit - vite builds (emits) files, not tsc */
     "noEmit": true,
-    "types": ["vite/client", "mocha", "./src/shared/ArrayExtensions", "./src/shared/globals", "vitest/globals"],
+    "types": ["vite/client", "./src/shared/ArrayExtensions", "./src/shared/globals", "vitest/globals"],
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "useDefineForClassFields": true,

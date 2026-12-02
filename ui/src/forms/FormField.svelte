@@ -20,7 +20,9 @@
     <label for={id}>
       {label}
       {#if helpText}
-      <span class="help-text" tabindex="0" aria-label={helpText} role="note">
+        <!-- focusable so keyboard users can reach the help text -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <span class="help-text" tabindex="0" aria-label={helpText} role="note">
           <span title={helpText} aria-hidden="true">ⓘ</span>
         </span>
       {/if}

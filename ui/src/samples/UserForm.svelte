@@ -13,7 +13,7 @@
   export let savePath = 'users'
   export let onsaved = (user: User) => {}
 
-  let gender: keyof typeof t.gender | undefined
+  let gender: string | undefined
 
   async function submit() {
     user = await api.post(savePath, user)

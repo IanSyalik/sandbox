@@ -32,5 +32,7 @@ it('can provide a custom validator function', () => {
 
 it('can include help text', () => {
   const {container} = render(FormField, {label: 'some.label', helpText: 'Mega help'})
-  expect(container.querySelector('.help-text')!.getAttribute('title')).to.eq('Mega help')
+  const helpText = container.querySelector('.help-text')!
+  expect(helpText.getAttribute('aria-label')).to.eq('Mega help')
+  expect(helpText.querySelector('[title]')!.getAttribute('title')).to.eq('Mega help')
 })

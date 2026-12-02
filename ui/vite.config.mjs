@@ -1,33 +1,32 @@
-/// <reference types="vitest" />
-import {defineConfig} from 'vite'
+import {defineConfig} from 'vitest/config'
 import {svelte} from '@sveltejs/vite-plugin-svelte'
 import {run} from 'vite-plugin-run'
 import * as path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 
-const isTest = process.env.NODE_ENV === 'test'
+const isTest = !!process.env.VITEST
 const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1]
 const base = process.env.BASE_PATH ?? (process.env.GITHUB_ACTIONS === 'true' && repoName ? `/${repoName}/` : '/')
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({command}) => ({
   base,
   resolve: {
     alias: {
-      src: path.resolve(__dirname, './src'),
-      i18n: path.resolve(__dirname, process.env.NODE_ENV == 'production' ? 'build/i18n' : 'i18n')
+      src: path.resolve(import.meta.dirname, './src'),
+      i18n: path.resolve(import.meta.dirname, process.env.NODE_ENV == 'production' ? 'build/i18n' : 'i18n')
     },
     conditions: isTest ? ['browser'] : []
   },
   plugins: [
-    svelte({hot: !process.env.VITEST}),
+    svelte(),
     tailwindcss(),
-    run({
-      silent: !!process.env.VITEST,
+    // type-check in the background while developing; CI runs `npm run check` separately
+    command === 'serve' && !isTest && run({
       input: [
         {
           name: 'typecheck',
-          run: ['npm', 'run', process.env.NODE_ENV == 'production' ? 'check' : 'check:vite'],
+          run: ['npm', 'run', 'check:vite'],
           pattern: ['src/**/*.ts', 'src/**/*.svelte'],
         }
       ]
@@ -48,11 +47,11 @@ export default defineConfig({
     cssCodeSplit: false
   },
   optimizeDeps: {
-    include: isTest ? ['@testing-library/svelte', 'chai'] : undefined
+    include: isTest ? ['@testing-library/svelte'] : undefined
   },
   test: {
     globals: true,
     environment: 'jsdom',
     setupFiles: 'src/setup-tests.ts'
   }
-})
+}))

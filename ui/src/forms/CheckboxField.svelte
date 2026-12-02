@@ -15,7 +15,7 @@
     ...restProps
   }: Props = $props();
 
-  const id = label.replace(/\./g, "-");
+  const id = $derived(label.replace(/\./g, "-"));
 </script>
 
 <div class="{renderAsToggle ? 'toggle-switch' : ''} relative flex items-start {disabled ? 'disabled' : ''}">
