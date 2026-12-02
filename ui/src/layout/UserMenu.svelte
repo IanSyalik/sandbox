@@ -5,7 +5,7 @@
   import Dropdown from 'src/components/Dropdown.svelte'
   import Button from 'src/components/Button.svelte'
 
-  let isDropdownOpen = false
+  let isDropdownOpen = $state(false)
 </script>
 
 {#if $user}

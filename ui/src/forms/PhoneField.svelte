@@ -1,16 +1,31 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import FormField from './FormField.svelte'
   import countries from 'i18n/countries.json'
   import type {CountryCode} from 'src/api/types'
 
-  export let label: string|undefined = undefined
-  export let value: string = ''
-  export let required = true
-  export let countryCode = ''
+  interface Props {
+    label?: string|undefined;
+    value?: string;
+    required?: boolean;
+    countryCode?: string;
+    [key: string]: any
+  }
 
-  $: areaCode = countries[countryCode as CountryCode]?.phoneAreaCode
-  $: if (areaCode && value?.startsWith(areaCode)) value = '+' + value
-  $: areaPrefix = areaCode ? '+' + areaCode : ''
+  let {
+    label = undefined,
+    value = $bindable(''),
+    required = true,
+    countryCode = '',
+    ...rest
+  }: Props = $props();
+
+  let areaCode = $derived(countries[countryCode as CountryCode]?.phoneAreaCode)
+  run(() => {
+    if (areaCode && value?.startsWith(areaCode)) value = '+' + value
+  });
+  let areaPrefix = $derived(areaCode ? '+' + areaCode : '')
 
   async function onfocus(e: FormEvent) {
     if (!value) {
@@ -30,4 +45,4 @@
   }
 </script>
 
-<FormField type="tel" {onpaste} bind:value {label} {onfocus} {onblur} minlength={10} maxlength={15} {required} {...$$restProps}/>
+<FormField type="tel" {onpaste} bind:value {label} {onfocus} {onblur} minlength={10} maxlength={15} {required} {...rest}/>

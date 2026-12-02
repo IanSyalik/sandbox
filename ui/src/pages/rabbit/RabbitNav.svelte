@@ -13,15 +13,19 @@
     }
   }
 
-  export let onPreorder: () => void = () => {}
-  export let inverted = false
+  interface Props {
+    onPreorder?: () => void;
+    inverted?: boolean;
+  }
+
+  let { onPreorder = () => {}, inverted = false }: Props = $props();
 
   const MARK_WIDTH = '2rem'
   const TEXT_WIDTH = '5.6rem'
   const FIRST_DELAY_MS = 10_000
   const INTERVAL_MS = 60_000
 
-  let showMark = true
+  let showMark = $state(true)
   let firstTimer: ReturnType<typeof setTimeout> | null = null
   let intervalTimer: ReturnType<typeof setInterval> | null = null
 
@@ -67,7 +71,7 @@
       type="button"
       class="rabbit-nav-logo"
       aria-label="Toggle Rabbit logo"
-      on:click={handleLogoClick}
+      onclick={handleLogoClick}
     >
       <span class="rabbit-nav-logo-stack" style={`width: ${TEXT_WIDTH};`}>
         {#if showMark}
@@ -89,7 +93,7 @@
         {/if}
       </span>
     </button>
-    <button type="button" class="rabbit-nav-cta" on:click={onPreorder}>
+    <button type="button" class="rabbit-nav-cta" onclick={onPreorder}>
       Pre-order
       <span class="rabbit-nav-cta-arrow" aria-hidden="true">→</span>
     </button>

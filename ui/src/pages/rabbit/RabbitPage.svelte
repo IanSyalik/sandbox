@@ -135,15 +135,15 @@
 
   const frameImages: (FrameImage | null)[] = new Array(TOTAL_FRAMES).fill(null)
 
-  let canvas: HTMLCanvasElement
+  let canvas: HTMLCanvasElement = $state()
   let ctx: CanvasRenderingContext2D | null = null
-  let scrollContainer: HTMLElement
-  let progress = 0
-  let isReady = false
-  let isRevealed = false
-  let showSwipeHint = false
+  let scrollContainer: HTMLElement = $state()
+  let progress = $state(0)
+  let isReady = $state(false)
+  let isRevealed = $state(false)
+  let showSwipeHint = $state(false)
   let hintTimer: ReturnType<typeof setTimeout> | null = null
-  let loadedFraction = 0
+  let loadedFraction = $state(0)
   let lastRenderKey = -1
 
   function dismissSwipeHint() {
@@ -291,7 +291,7 @@
     lastRenderKey = frameIdx
   }
 
-  let isOverPreorder = false
+  let isOverPreorder = $state(false)
 
   function updateOverPreorder() {
     const el = document.getElementById('preorder')

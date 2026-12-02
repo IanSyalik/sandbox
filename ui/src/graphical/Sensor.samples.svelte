@@ -3,11 +3,11 @@
   import Sensor from 'src/graphical/Sensor.svelte'
   import FormField from 'src/forms/FormField.svelte'
 
-  let upperBound = 90
-  let lowerBound = 15
-  let value = 33
-  let label = 'Sauna'
-  let unit = '°C'
+  let upperBound = $state(90)
+  let lowerBound = $state(15)
+  let value = $state(33)
+  let label = $state('Sauna')
+  let unit = $state('°C')
 </script>
 
 <FormField label="Upper Bound">

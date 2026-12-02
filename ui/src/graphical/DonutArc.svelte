@@ -1,11 +1,21 @@
 <script lang="ts">
   import {Circle, Line} from 'src/graphical/graphics'
 
-  export let radius = 50.0
-  export let width = 10.0
-  export let angle = 90.0
-  export let offset: number = 0
-  export let color: string
+  interface Props {
+    radius?: number;
+    width?: number;
+    angle?: number;
+    offset?: number;
+    color: string;
+  }
+
+  let {
+    radius = 50.0,
+    width = 10.0,
+    angle = 90.0,
+    offset = 0,
+    color
+  }: Props = $props();
 
 
   function ring(radius: number, width: any) {
@@ -64,7 +74,7 @@ Z`
     return [a5, a6, a7, a8, a9, a1, a3, a4,]
   }
 
-  $: d = angle >= 360.0 ? ring(radius, width) : sector(radius, width)
+  let d = $derived(angle >= 360.0 ? ring(radius, width) : sector(radius, width))
 
   function a(p: DOMPoint): number {
     return ((Math.PI * 2 + Math.atan2(p.x, p.y)) % (Math.PI * 2)) / Math.PI * 180

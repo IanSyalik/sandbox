@@ -1,16 +1,28 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import FormField from 'src/forms/FormField.svelte'
   import Badge from 'src/components/Badge.svelte'
   import Icon from 'src/icons/Icon.svelte'
   import PlusSelectField from './PlusSelectField.svelte'
 
-  export let label = ''
-  export let values: string[]
-  export let options: {[value: string|number]: string|number} | string[] | string | undefined
-  export let disabled = false
-  export let onchange: ((values: string[]) => void) | undefined = undefined
+  interface Props {
+    label?: string;
+    values: string[];
+    options: {[value: string|number]: string|number} | string[] | string | undefined;
+    disabled?: boolean;
+    onchange?: ((values: string[]) => void) | undefined;
+  }
 
-  let select: HTMLSelectElement
+  let {
+    label = '',
+    values = $bindable(),
+    options,
+    disabled = false,
+    onchange = undefined
+  }: Props = $props();
+
+  let select: HTMLSelectElement = $state()
 
   function remove(id: string) {
     values = values.filter(v => v != id)
@@ -22,7 +34,9 @@
     onchange?.(values)
   }
 
-  $: if (values) setTimeout(() => {if (select) select.selectedIndex = 0})
+  run(() => {
+    if (values) setTimeout(() => {if (select) select.selectedIndex = 0})
+  });
 </script>
 
 <FormField {label}>

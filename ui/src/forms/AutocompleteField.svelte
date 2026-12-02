@@ -1,25 +1,42 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import FormField from './FormField.svelte'
   import api from 'src/api/api'
   import {debounce} from '../shared/debounce'
 
   type T = any
 
-  export let label: string|undefined = undefined
-  export let apiPath: string
-  export let optionMapper: (m: T) => string
-  export let selected: T|undefined = undefined
-  export let query = selected ? optionMapper(selected) : ''
-  export let selectSingleMatch = true
-  export let onselected: ((selected: T) => void) | undefined = undefined
 
-  if ($$restProps.autofocus == undefined) $$restProps.autofocus = true
-  else if ($$restProps.autofocus == false) $$restProps.autofocus = undefined
+  if (rest.autofocus == undefined) rest.autofocus = true
+  else if (rest.autofocus == false) rest.autofocus = undefined
 
   let matches: T[] = []
-  let options: string[] = []
+  let options: string[] = $state([])
 
-  export let id = apiPath.replace('/', '-')
+  interface Props {
+    label?: string|undefined;
+    apiPath: string;
+    optionMapper: (m: T) => string;
+    selected?: T|undefined;
+    query?: any;
+    selectSingleMatch?: boolean;
+    onselected?: ((selected: T) => void) | undefined;
+    id?: any;
+    [key: string]: any
+  }
+
+  let {
+    label = undefined,
+    apiPath,
+    optionMapper,
+    selected = $bindable(undefined),
+    query = $bindable(selected ? optionMapper(selected) : ''),
+    selectSingleMatch = true,
+    onselected = undefined,
+    id = apiPath.replace('/', '-'),
+    ...rest
+  }: Props = $props();
 
   const request = debounce(async (q: string) => {
     const selectedIndex = options.indexOf(q)
@@ -46,10 +63,12 @@
     }
   }
 
-  $: onQueryChange(query)
+  run(() => {
+    onQueryChange(query)
+  });
 </script>
 
-<FormField {label} type="search" bind:value={query} list="{id}-list" autocomplete="off" {...$$restProps}/>
+<FormField {label} type="search" bind:value={query} list="{id}-list" autocomplete="off" {...rest}/>
 <datalist id="{id}-list">
   {#each options as o}
     <option>{o}</option>

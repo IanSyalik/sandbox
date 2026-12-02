@@ -9,13 +9,15 @@
   ] as Address[]
 </script>
 
-<SortableTable labels={t.addresses} columns={['county', 'municipality', 'street', 'building']} items={addresses} let:item={a}>
-  <tr>
-    <td>{a.county}</td>
-    <td>{a.municipality}</td>
-    <td>{a.street}</td>
-    <td>{a.building}</td>
-  </tr>
+<SortableTable labels={t.addresses} columns={['county', 'municipality', 'street', 'building']} items={addresses} >
+  {#snippet children({ item: a })}
+    <tr>
+      <td>{a.county}</td>
+      <td>{a.municipality}</td>
+      <td>{a.street}</td>
+      <td>{a.building}</td>
+    </tr>
+  {/snippet}
 </SortableTable>
 
 <h4>Empty state</h4>

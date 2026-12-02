@@ -1,17 +1,26 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import type {Writable} from 'svelte/store'
   import {getContext} from 'svelte'
 
   let matrix: Writable<DOMMatrix> = getContext('matrix')
-  export let data: DOMPoint[] = []
+  interface Props {
+    data?: DOMPoint[];
+    [key: string]: any
+  }
 
-  let points = ''
-  $: points = cratePath(data, $matrix)
+  let { data = [], ...rest }: Props = $props();
+
+  let points = $state('')
 
   function cratePath(data: DOMPoint[], matrix: DOMMatrix) {
     return (data ?? []).map(p => matrix?.transformPoint(p) ?? p).map(p => `${p.x},${p.y}`).join(' ')
   }
+  run(() => {
+    points = cratePath(data, $matrix)
+  });
 </script>
 
-<polyline {points} {...$$restProps} fill="none"></polyline>
+<polyline {points} {...rest} fill="none"></polyline>
 

@@ -3,7 +3,11 @@
   import {navigate} from 'src/i18n'
   import Logo from 'src/layout/Logo.svelte'
 
-  export let path: string
+  interface Props {
+    path: string;
+  }
+
+  let { path = $bindable() }: Props = $props();
 
   const samples = Object.entries(import.meta.glob('src/**/*.samples.svelte', {eager: true})).map(([p, f]) => [p.replace('/src/', '').replace('.samples.svelte', ''), f]).toObject()
   const groupedMenu = Object.keys(samples).groupBy(p => p.split('/')[0])
@@ -47,10 +51,11 @@
 
   <div class="w-full">
     {#if path}
+      {@const SvelteComponent = samples[path].default}
       <div class="p-3 sm:px-6 sm:py-8">
         <h4>{path.replace('/', ' / ')}</h4>
         <div class="common-grid pt-6">
-          <svelte:component this={samples[path].default}/>
+          <SvelteComponent/>
         </div>
       </div>
     {/if}

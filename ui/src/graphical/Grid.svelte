@@ -1,21 +1,36 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import type {Writable} from 'svelte/store'
   import {getContext} from 'svelte'
 
   let matrix: Writable<DOMMatrix> = getContext('matrix')
-  export let dataX: DOMPoint[] = []
-  export let dataY: DOMPoint[] = []
-  export let chartWidth = 0
-  export let chartHeight = 0
+  interface Props {
+    dataX?: DOMPoint[];
+    dataY?: DOMPoint[];
+    chartWidth?: number;
+    chartHeight?: number;
+  }
 
-  let pointsX: DOMPoint[] = []
-  $: pointsX = transform(dataX, $matrix)
-  let pointsY: DOMPoint[] = []
-  $: pointsY = transform(dataY, $matrix)
+  let {
+    dataX = [],
+    dataY = [],
+    chartWidth = 0,
+    chartHeight = 0
+  }: Props = $props();
+
+  let pointsX: DOMPoint[] = $state([])
+  let pointsY: DOMPoint[] = $state([])
 
   function transform(data: DOMPoint[], matrix: DOMMatrix) {
     return (data ?? []).map(p => matrix?.transformPoint(p) ?? p)
   }
+  run(() => {
+    pointsX = transform(dataX, $matrix)
+  });
+  run(() => {
+    pointsY = transform(dataY, $matrix)
+  });
 </script>
 {#each pointsX as {x, w}, i }
   <line x1={x} y1="0" x2={x} y2={chartHeight} stroke="gray" stroke-width={dataX[i].x%10===0?2:1}></line>

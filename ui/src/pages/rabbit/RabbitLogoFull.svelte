@@ -2,9 +2,13 @@
   import RabbitLogoMark from './RabbitLogoMark.svelte'
   import RabbitLogoText from './RabbitLogoText.svelte'
 
-  export let size: string = '1em'
-  export let title: string = 'Rabbit'
-  export let textScale: number = 0.85
+  interface Props {
+    size?: string;
+    title?: string;
+    textScale?: number;
+  }
+
+  let { size = '1em', title = 'Rabbit', textScale = 0.85 }: Props = $props();
 </script>
 
 <span

@@ -2,7 +2,7 @@
   import soleLogo from './sole-logo.jpg?url'
   import RabbitLogoMark from './RabbitLogoMark.svelte'
 
-  let isPreordered = false
+  let isPreordered = $state(false)
 
   function handlePreorder() {
     isPreordered = true
@@ -38,7 +38,7 @@
       </p>
 
       {#if !isPreordered}
-        <button type="button" class="rabbit-preorder-button" on:click={handlePreorder}>
+        <button type="button" class="rabbit-preorder-button" onclick={handlePreorder}>
           <span class="rabbit-preorder-button-label">Pre-order</span>
           <span aria-hidden="true" class="rabbit-preorder-arrow">→</span>
         </button>

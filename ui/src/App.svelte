@@ -22,13 +22,15 @@
     <Route path="/" component={HomePage}/>
     <Route path="/not-wedding" component={NotWeddingPage}/>
     <Route path="/rabbit" component={RabbitPage}/>
-    <Route path="/samples/*path" let:params>
-      {#await import('src/samples/SamplesPage.svelte')}
-        <Spinner/>
-      {:then samples}
-        <svelte:component this={samples.default} path={params.path}/>
-      {/await}
-    </Route>
+    <Route path="/samples/*path" >
+      {#snippet children({ params })}
+            {#await import('src/samples/SamplesPage.svelte')}
+          <Spinner/>
+        {:then samples}
+          <samples.default path={params.path}/>
+        {/await}
+                {/snippet}
+        </Route>
     <Route component={NotFoundPage}/>
   </div>
 </Router>

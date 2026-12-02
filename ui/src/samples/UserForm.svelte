@@ -9,11 +9,15 @@
   import PhoneField from 'src/forms/PhoneField.svelte'
   import RadioButton from 'src/forms/RadioButton.svelte'
 
-  export let user: User = {} as User
-  export let savePath = 'users'
-  export let onsaved = (user: User) => {}
+  interface Props {
+    user?: User;
+    savePath?: string;
+    onsaved?: any;
+  }
 
-  let gender: string | undefined
+  let { user = $bindable({} as User), savePath = 'users', onsaved = (user: User) => {} }: Props = $props();
+
+  let gender: string | undefined = $state()
 
   async function submit() {
     user = await api.post(savePath, user)

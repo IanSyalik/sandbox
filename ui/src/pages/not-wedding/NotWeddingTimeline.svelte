@@ -46,8 +46,8 @@
     }
   ]
 
-  let timelineSectionElement: HTMLElement | null = null
-  let isTimelineVisible = false
+  let timelineSectionElement: HTMLElement | null = $state(null)
+  let isTimelineVisible = $state(false)
 
   onMount(() => {
     if (!timelineSectionElement) {

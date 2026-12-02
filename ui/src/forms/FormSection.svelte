@@ -1,9 +1,19 @@
 <script lang="ts">
   import Icon from 'src/icons/Icon.svelte'
 
-  export let title = ''
-  export let description = ''
-  export let icon = ''
+  interface Props {
+    title?: string;
+    description?: string;
+    icon?: string;
+    children?: import('svelte').Snippet;
+  }
+
+  let {
+    title = '',
+    description = '',
+    icon = '',
+    children
+  }: Props = $props();
 </script>
 
 <div class="form-section">
@@ -25,7 +35,7 @@
     {/if}
   </div>
   <div class="col-span-12 md:col-span-8 space-y-4">
-    <slot/>
+    {@render children?.()}
   </div>
 </div>
 

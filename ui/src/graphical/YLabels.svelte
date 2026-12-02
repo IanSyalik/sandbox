@@ -1,21 +1,29 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import G from 'src/graphical/G.svelte'
   import {getContext} from 'svelte'
   import type {Writable} from 'svelte/store'
 
-  export let data: DOMPoint[] = []
 
   let matrix: Writable<DOMMatrix> = getContext('matrix')
-  let points: DOMPoint[] = []
-  $: points = cratePath(data, $matrix)
+  let points: DOMPoint[] = $state([])
 
   function cratePath(data: DOMPoint[], matrix: DOMMatrix) {
     return (data ?? []).map(p => matrix?.transformPoint(p) ?? p)
   }
 
-  let width = 0
-  export let textAnchor: 'start' | 'end' | 'middle' | 'inherit' = 'start'
+  let width = $state(0)
+  interface Props {
+    data?: DOMPoint[];
+    textAnchor?: 'start' | 'end' | 'middle' | 'inherit';
+  }
 
+  let { data = [], textAnchor = 'start' }: Props = $props();
+
+  run(() => {
+    points = cratePath(data, $matrix)
+  });
 </script>
 <G bind:width>
   {#each points as {x, y}, i }

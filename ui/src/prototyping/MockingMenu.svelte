@@ -1,10 +1,20 @@
 <script lang="ts">
   import Icon from 'src/icons/Icon.svelte'
 
-  export let position: 'right' | 'bottom-right' = 'right'
-  export let title = ''
 
-  export let icon = 'settings-automation'
+  interface Props {
+    position?: 'right' | 'bottom-right';
+    title?: string;
+    icon?: string;
+    children?: import('svelte').Snippet;
+  }
+
+  let {
+    position = 'right',
+    title = '',
+    icon = 'settings-automation',
+    children
+  }: Props = $props();
 </script>
 
 <div class="fixed z-50 transition ease-in-out
@@ -20,7 +30,7 @@
     {#if title}
       <strong>{title}</strong>
     {/if}
-    <slot/>
+    {@render children?.()}
   </div>
 </div>
 

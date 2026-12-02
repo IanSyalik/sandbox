@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { preventDefault } from 'svelte/legacy';
+
   import {onMount, tick} from 'svelte'
 
   import withLovePhoto from './with love.JPG?url'
@@ -91,10 +93,10 @@
     {src: heroPanelPhoto3, label: '26'}
   ]
 
-  let isMobileNavOpen = false
-  let isNavButtonVisible = false
-  let dressCodeSectionElement: HTMLElement | null = null
-  let isDressCodeVisible = false
+  let isMobileNavOpen = $state(false)
+  let isNavButtonVisible = $state(false)
+  let dressCodeSectionElement: HTMLElement | null = $state(null)
+  let isDressCodeVisible = $state(false)
 
   function toggleMobileNav() {
     isMobileNavOpen = !isMobileNavOpen
@@ -194,7 +196,7 @@
           href="#hero"
           class="site-nav-logo-link"
           aria-label="Jaan and Jana — back to top"
-          on:click|preventDefault={() => scrollToSection('hero')}
+          onclick={preventDefault(() => scrollToSection('hero'))}
         >
           <NotWeddingNavLogo/>
         </a>
@@ -204,7 +206,7 @@
             <a
               href={item.href}
               class="nav-link"
-              on:click|preventDefault={() => scrollToSection(item.href.slice(1))}
+              onclick={preventDefault(() => scrollToSection(item.href.slice(1)))}
             >
               {item.label}
             </a>
@@ -216,7 +218,7 @@
         type="button"
         class="nw-button nw-button-small nw-button-primary site-nav-button"
         class:site-nav-button--visible={isNavButtonVisible}
-        on:click={() => {
+        onclick={() => {
         closeMobileNav()
         downloadCalendarEvent()
         }}
@@ -230,7 +232,7 @@
         aria-expanded={isMobileNavOpen}
         aria-controls="mobile-nav-menu"
         aria-label={isMobileNavOpen ? 'Закрыть меню' : 'Открыть меню'}
-        on:click={toggleMobileNav}
+        onclick={toggleMobileNav}
       >
         <span
           class="site-nav-toggle-line site-nav-toggle-line--top"
@@ -253,7 +255,7 @@
           <a
             href={item.href}
             class="site-nav-mobile-link"
-            on:click|preventDefault={() => scrollToSection(item.href.slice(1))}
+            onclick={preventDefault(() => scrollToSection(item.href.slice(1)))}
           >
             {item.label}
           </a>
@@ -295,12 +297,12 @@
         Мы будем счастливы видеть вас рядом, разделить эмоции, смех и любовь этого особенного дня.
       </p>
       <div class="hero-copy-actions">
-        <button type="button" class="nw-button nw-button-primary" on:click={downloadCalendarEvent}>Добавить в календарь
+        <button type="button" class="nw-button nw-button-primary" onclick={downloadCalendarEvent}>Добавить в календарь
         </button>
         <a
           href="#day"
           class="nw-button nw-button-secondary"
-          on:click|preventDefault={() => scrollToSection('day')}
+          onclick={preventDefault(() => scrollToSection('day'))}
         >
           Программа
         </a>

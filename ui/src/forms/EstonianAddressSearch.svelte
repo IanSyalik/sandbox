@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import {debounce} from 'src/shared/debounce'
   import {t} from 'src/i18n'
   import type {AddressSearch, EstonianAddress, EstonianAddressApartment} from 'src/api/estonianAddressRegister'
@@ -6,23 +8,39 @@
   import CustomAutocompleteField from 'src/forms/CustomAutocompleteField.svelte'
   import Spinner from 'src/components/Spinner.svelte'
 
-  export let showApartments = true
-  export let searchApartments = true
-  export let showNonAddressObjects = false
-  export let results = 10
-  export let address: EstonianAddress | undefined
+  interface Props {
+    showApartments?: boolean;
+    searchApartments?: boolean;
+    showNonAddressObjects?: boolean;
+    results?: number;
+    address: EstonianAddress | undefined;
+    [key: string]: any
+  }
 
-  let selectedApartment: EstonianAddress | undefined
-  let selectedAddress: EstonianAddress | undefined
+  let {
+    showApartments = true,
+    searchApartments = true,
+    showNonAddressObjects = false,
+    results = 10,
+    address = $bindable(),
+    ...rest
+  }: Props = $props();
 
-  $: address = selectedApartment || selectedAddress
+  let selectedApartment: EstonianAddress | undefined = $state()
+  let selectedAddress: EstonianAddress | undefined = $state()
 
-  let addresses: EstonianAddress[] = []
-  let apartments: EstonianAddressApartment[] | undefined
+  run(() => {
+    address = selectedApartment || selectedAddress
+  });
 
-  let query = '', loading = false
+  let addresses: EstonianAddress[] = $state([])
+  let apartments: EstonianAddressApartment[] | undefined = $state()
+
+  let query = $state(''), loading = $state(false)
   const debouncedSearch = debounce(search, 400)
-  $: debouncedSearch(query)
+  run(() => {
+    debouncedSearch(query)
+  });
 
   async function search(query: string) {
     if (query.length > 2) {
@@ -65,7 +83,7 @@
   }
 </script>
 
-<CustomAutocompleteField bind:query options={addresses} optionMapper={a => a.ipikkaadress} onselected={e => select(e)} {...$$restProps}>
+<CustomAutocompleteField bind:query options={addresses} optionMapper={a => a.ipikkaadress} onselected={e => select(e)} {...rest}>
   {#if loading}<Spinner class="absolute w-8 h-8 p-1 right-8"/>{/if}
   {#if apartments}
     <select class="-ml-1 rounded-l-none! w-auto! pl-2! pr-7!" onchange={e => refreshAddressWithApartment(e.currentTarget.value)} required>

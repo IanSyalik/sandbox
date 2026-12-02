@@ -1,11 +1,21 @@
 <script lang="ts">
-  export let kicker = ''
-  export let title = ''
-  export let body = ''
-  export let opacity = 0
-  export let align: 'end' | 'center' = 'end'
+  interface Props {
+    kicker?: string;
+    title?: string;
+    body?: string;
+    opacity?: number;
+    align?: 'end' | 'center';
+  }
 
-  $: hidden = opacity < 0.02
+  let {
+    kicker = '',
+    title = '',
+    body = '',
+    opacity = 0,
+    align = 'end'
+  }: Props = $props();
+
+  let hidden = $derived(opacity < 0.02)
 </script>
 
 <div

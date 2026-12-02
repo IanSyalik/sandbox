@@ -3,8 +3,8 @@
 
   import locationPhoto from './wedd graphics.webp'
 
-  let locationSectionElement: HTMLElement | null = null
-  let locationOverlayOpacity = 1
+  let locationSectionElement: HTMLElement | null = $state(null)
+  let locationOverlayOpacity = $state(1)
 
   onMount(() => {
     let frameId = 0

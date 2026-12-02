@@ -2,9 +2,14 @@
   import NumberField from './NumberField.svelte'
   import {defaultCurrency, formatCurrency} from '../i18n'
 
-  export let label: string | undefined = undefined
-  export let value: number | string | undefined
-  export let currency = defaultCurrency
+  interface Props {
+    label?: string | undefined;
+    value: number | string | undefined;
+    currency?: any;
+    [key: string]: any
+  }
+
+  let { label = undefined, value = $bindable(), currency = defaultCurrency, ...rest }: Props = $props();
 </script>
 
-<NumberField {label} step="any" bind:value unit={formatCurrency(currency)} {...$$restProps}/>
+<NumberField {label} step="any" bind:value unit={formatCurrency(currency)} {...rest}/>

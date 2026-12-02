@@ -1,25 +1,26 @@
 <script lang="ts">
   import DonutArc from 'src/graphical/DonutArc.svelte'
 
-  export let value: number = 33
-  export let upperBound: number = 90
-  export let lowerBound: number = 15
-  export let label = ''
-  export let unit = '%'
+  interface Props {
+    value?: number;
+    upperBound?: number;
+    lowerBound?: number;
+    label?: string;
+    unit?: string;
+  }
+
+  let {
+    value = 33,
+    upperBound = 90,
+    lowerBound = 15,
+    label = '',
+    unit = '%'
+  }: Props = $props();
 
 
-  $:upperBoundLength = pctToAngle(100 - upperBound)
-  $:lowerBoundAngle = pctToAngle(lowerBound)
-
-  $: color = value > lowerBound ? 'green' : 'red'
-  $: lowerColor = value > lowerBound ? 'green' : 'yellow'
-  $: valueOffset = value > lowerBound ? lowerBound : 0
 
 
-  $: upper = {angle: pctToAngle(100 - upperBound), color: 'lightgray', offset: pctToAngle(upperBound)}
-  $: lower = {angle: pctToAngle(lowerBound), color: lowerColor, offset: 0}
-  $: working = {angle: pctToAngle(upperBound - lowerBound), color: 'yellow', offset: pctToAngle(lowerBound)}
-  $: valuePart = {angle: pctToAngle(value), color: color, offset: pctToAngle(0)}
+
 
   function pctToAngle(pct: number) {
     return pct * 3.6
@@ -27,6 +28,15 @@
 
   let radius = 50
   let width = radius * 0.2
+  let upperBoundLength = $derived(pctToAngle(100 - upperBound))
+  let lowerBoundAngle = $derived(pctToAngle(lowerBound))
+  let color = $derived(value > lowerBound ? 'green' : 'red')
+  let lowerColor = $derived(value > lowerBound ? 'green' : 'yellow')
+  let valueOffset = $derived(value > lowerBound ? lowerBound : 0)
+  let upper = $derived({angle: pctToAngle(100 - upperBound), color: 'lightgray', offset: pctToAngle(upperBound)})
+  let lower = $derived({angle: pctToAngle(lowerBound), color: lowerColor, offset: 0})
+  let working = $derived({angle: pctToAngle(upperBound - lowerBound), color: 'yellow', offset: pctToAngle(lowerBound)})
+  let valuePart = $derived({angle: pctToAngle(value), color: color, offset: pctToAngle(0)})
 </script>
 <svg viewBox="0 0 {radius*2} {radius*2}">
   <g transform="translate({radius},{radius}) scale(1.0,-1.0)">

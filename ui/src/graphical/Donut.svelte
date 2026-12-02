@@ -2,9 +2,19 @@
   import DonutArc from 'src/graphical/DonutArc.svelte'
   import type {Graphics} from 'src/graphical/graphics'
 
-  export let radius = 50
-  export let width = 15.0
-  export let items: Graphics[] = []
+  interface Props {
+    radius?: number;
+    width?: number;
+    items?: Graphics[];
+    children?: import('svelte').Snippet<[any]>;
+  }
+
+  let {
+    radius = 50,
+    width = 15.0,
+    items = [],
+    children
+  }: Props = $props();
 
 
 </script>
@@ -13,6 +23,6 @@
     {#each items as item}
       <DonutArc angle={item.angle} color={item.color} offset={item.offset} {radius} {width}/>
     {/each}
-    <slot {radius} {width}/>
+    {@render children?.({ radius, width, })}
   </g>
 </svg>

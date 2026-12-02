@@ -1,9 +1,14 @@
 <script lang="ts">
   import FormField from './FormField.svelte'
 
-  export let label: string|undefined = undefined
-  export let value: string = ''
-  export let required = true
+  interface Props {
+    label?: string|undefined;
+    value?: string;
+    required?: boolean;
+    [key: string]: any
+  }
+
+  let { label = undefined, value = $bindable(''), required = true, ...rest }: Props = $props();
 
   const prefix = 'https://'
 
@@ -21,4 +26,4 @@
   }
 </script>
 
-<FormField type="url" bind:value {label} {onfocus} {onblur} maxlength={500} autocomplete="off" {required} {...$$restProps}/>
+<FormField type="url" bind:value {label} {onfocus} {onblur} maxlength={500} autocomplete="off" {required} {...rest}/>

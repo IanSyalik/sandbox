@@ -1,6 +1,10 @@
 <script lang="ts">
-  export let containerClass = ''
-  export let contentClass = ''
+  interface Props {
+    containerClass?: string;
+    contentClass?: string;
+  }
+
+  let { containerClass = '', contentClass = '' }: Props = $props();
 </script>
 
 <div class={`text-center ${containerClass}`.trim()}>

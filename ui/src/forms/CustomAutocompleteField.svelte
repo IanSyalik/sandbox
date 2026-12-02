@@ -1,16 +1,33 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import FormField from 'src/forms/FormField.svelte'
 
   type T = $$Generic
 
-  export let query: string = ''
-  export let options: T[] = []
-  export let optionMapper: (m: T) => string
-  export let onselected: ((t: T) => void) | undefined = undefined
+  interface Props {
+    query?: string;
+    options?: T[];
+    optionMapper: (m: T) => string;
+    onselected?: ((t: T) => void) | undefined;
+    children?: import('svelte').Snippet;
+    [key: string]: any
+  }
 
-  let selectedIndex = -1
-  let showList = false
-  $: if (!query) selectedIndex = -1
+  let {
+    query = $bindable(''),
+    options = [],
+    optionMapper,
+    onselected = undefined,
+    children,
+    ...rest
+  }: Props = $props();
+
+  let selectedIndex = $state(-1)
+  let showList = $state(false)
+  run(() => {
+    if (!query) selectedIndex = -1
+  });
 
   function navigateList(e: KeyboardEvent) {
     if (!options.length) return
@@ -34,9 +51,11 @@
 </script>
 
 <div class="relative">
-  <FormField type="search" bind:value={query} onkeydown={navigateList} autocomplete="off" {...$$restProps}
+  <FormField type="search" bind:value={query} onkeydown={navigateList} autocomplete="off" {...rest}
              oninput={() => showList = true} onblur={() => showList = false}>
-    <svelte:fragment slot="after"><slot/></svelte:fragment>
+    {#snippet after()}
+        {@render children?.()}
+      {/snippet}
   </FormField>
 
   {#if showList && options.length}

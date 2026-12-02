@@ -1,32 +1,66 @@
 <script lang="ts">
+  import { run, preventDefault } from 'svelte/legacy';
+
   import G from 'src/graphical/G.svelte'
   import {setContext} from 'svelte'
   import {writable} from 'svelte/store'
 
-  export let width = 1000
-  export let height = 500
-  export let offset = 25
-  export let windowWidth = width
-  export let windowHeight = height
-  export let xMax = windowWidth
-  export let xMin = 0
-  export let chartWidth = width
-  export let chartHeight = height
+  interface Props {
+    width?: number;
+    height?: number;
+    offset?: number;
+    windowWidth?: any;
+    windowHeight?: any;
+    xMax?: any;
+    xMin?: number;
+    chartWidth?: any;
+    chartHeight?: any;
+    top?: import('svelte').Snippet<[any]>;
+    bottom?: import('svelte').Snippet<[any]>;
+    left?: import('svelte').Snippet<[any]>;
+    right?: import('svelte').Snippet<[any]>;
+    chart?: import('svelte').Snippet<[any]>;
+    [key: string]: any
+  }
 
-  let heightTop = 0
-  let heightBottom = 0
-  let widthLeft = 0
-  let widthRight = 0
+  let {
+    width = 1000,
+    height = 500,
+    offset = 25,
+    windowWidth = width,
+    windowHeight = height,
+    xMax = windowWidth,
+    xMin = 0,
+    chartWidth = $bindable(width),
+    chartHeight = $bindable(height),
+    top,
+    bottom,
+    left,
+    right,
+    chart,
+    ...rest
+  }: Props = $props();
+
+  let heightTop = $state(0)
+  let heightBottom = $state(0)
+  let widthLeft = $state(0)
+  let widthRight = $state(0)
   let initialX = 0
-  let offsetX = 0
+  let offsetX = $state(0)
   let deltaX = 0
   let isDragging = false
 
-  $: chartWidth = width - widthLeft - widthRight - offset - offset
-  $: chartHeight = height - heightTop - heightBottom - offset - offset
+  run(() => {
+    chartWidth = width - widthLeft - widthRight - offset - offset
+  });
+  run(() => {
+    chartHeight = height - heightTop - heightBottom - offset - offset
+  });
   let matrix = writable(new DOMMatrix())
   setContext('matrix',  matrix)
-  $: $matrix = new DOMMatrix().scale(chartWidth / windowWidth, chartHeight / windowHeight).translate(offsetX, windowHeight / 2)
+  run(() => {
+    $matrix = new DOMMatrix().scale(chartWidth / windowWidth, chartHeight / windowHeight).translate(offsetX, windowHeight / 2)
+  });
   let screenToRealMatrix: DOMMatrix
 
   function startDrag(event: MouseEvent | TouchEvent) {
@@ -63,16 +97,16 @@
   }
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-<svg {...$$restProps}
-     on:mousedown|preventDefault={startDrag}
-     on:mouseleave|preventDefault={endDrag}
-     on:mousemove|preventDefault={mousemove}
-     on:mouseup|preventDefault={endDrag}
-     on:touchcancel|preventDefault={endDrag}
-     on:touchend|preventDefault={endDrag}
-     on:touchmove|preventDefault={mousemove}
-     on:touchstart|preventDefault={startDrag}
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<svg {...rest}
+     onmousedown={preventDefault(startDrag)}
+     onmouseleave={preventDefault(endDrag)}
+     onmousemove={preventDefault(mousemove)}
+     onmouseup={preventDefault(endDrag)}
+     ontouchcancel={preventDefault(endDrag)}
+     ontouchend={preventDefault(endDrag)}
+     ontouchmove={preventDefault(mousemove)}
+     ontouchstart={preventDefault(startDrag)}
      viewBox="0,0,{width},{height}"
      role="application"
 >
@@ -83,22 +117,22 @@
   </defs>
   <g transform="translate({widthLeft + offset}, 0)">
     <G bind:height={heightTop} transform="translate(0, {0})">
-      <slot matrix={$matrix} name="top"></slot>
+      {@render top?.({ matrix: $matrix, })}
     </G>
     <G bind:height={heightBottom} transform="translate(0,{height-heightBottom})">
-      <slot matrix={$matrix} name="bottom"></slot>
+      {@render bottom?.({ matrix: $matrix, })}
     </G>
   </g>
 
   <g transform="scale(1,-1) translate(0,{-chartHeight-heightTop-offset})">
     <G bind:width={widthLeft}>
-      <slot matrix={$matrix} name="left"/>
+      {@render left?.({ matrix: $matrix, })}
     </G>
     <G bind:width={widthRight} transform="translate({width-widthRight},0)">
-      <slot matrix={$matrix} name="right"/>
+      {@render right?.({ matrix: $matrix, })}
     </G>
     <g clip-path="url(#chartClip)" transform="translate({widthLeft + offset},0)">
-      <slot {chartHeight} {chartWidth} matrix={$matrix} name="chart"></slot>
+      {@render chart?.({ chartHeight, chartWidth, matrix: $matrix, })}
     </g>
   </g>
 </svg>

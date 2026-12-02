@@ -3,7 +3,7 @@
   import MainPageLayout from './MainPageLayout.svelte'
   import {onMount} from 'svelte'
 
-  let show = false
+  let show = $state(false)
   onMount(() => setTimeout(() => show = true, 500))
 </script>
 

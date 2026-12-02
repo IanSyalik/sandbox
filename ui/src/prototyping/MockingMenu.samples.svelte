@@ -2,7 +2,7 @@
   import MockingMenu from 'src/prototyping/MockingMenu.svelte'
   import Button from 'src/components/Button.svelte'
 
-  let viewScope = 'future'
+  let viewScope = $state('future')
 </script>
 
 Check the menu at the edge of the page ↘️

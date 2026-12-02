@@ -11,8 +11,8 @@
   let mix = [...Array(360).keys()].map(i => new DOMPoint(i, 2 * Math.sin(i * 5 / 180 * Math.PI) + 3 * Math.cos(i * 2 / 180 * Math.PI)))
   let xTics = [...Array(361).keys()].filter(i => i % 15 === 0).map(i => new DOMPoint(i, 0))
   let yTics = [...Array(11).keys()].filter(i => i % 1 === 0).map(i => new DOMPoint(0, i - 5))
-  let windowWidth = 180
-  let windowHeight = 11
+  let windowWidth = $state(180)
+  let windowHeight = $state(11)
 
 </script>
 <RangeSlider label="Window width" min={1} max={720} bind:value={windowWidth}/>
@@ -21,23 +21,33 @@
        {windowWidth} {windowHeight}
        xMax={360} xMin={0}
 >
-  <g slot="top">
-    <XLabels data={xTics}/>
-  </g>
-  <g slot="bottom">
-    <XLabels data={xTics}/>
-  </g>
-  <g slot="left">
-    <YLabels data={yTics} textAnchor="end"/>
-  </g>
-  <g slot="right">
-    <YLabels data={yTics}/>
-  </g>
-  <g slot="chart" let:matrix let:chartHeight let:chartWidth >
-    <Grid {chartHeight} {chartWidth} dataX={xTics} dataY={yTics}/>
-    <rect fill="transparent" height={chartHeight} stroke="black" width={chartWidth}></rect>
-    <Polyline class="stroke-red-500" data={sin} stroke-width="2"/>
-    <Polyline class="stroke-amber-500" data={cos}/>
-    <Polyline class="stroke-green-500" data={mix}/>
-  </g>
+  {#snippet top()}
+    <g >
+      <XLabels data={xTics}/>
+    </g>
+  {/snippet}
+  {#snippet bottom()}
+    <g >
+      <XLabels data={xTics}/>
+    </g>
+  {/snippet}
+  {#snippet left()}
+    <g >
+      <YLabels data={yTics} textAnchor="end"/>
+    </g>
+  {/snippet}
+  {#snippet right()}
+    <g >
+      <YLabels data={yTics}/>
+    </g>
+  {/snippet}
+  {#snippet chart({ matrix, chartHeight, chartWidth })}
+    <g     >
+      <Grid {chartHeight} {chartWidth} dataX={xTics} dataY={yTics}/>
+      <rect fill="transparent" height={chartHeight} stroke="black" width={chartWidth}></rect>
+      <Polyline class="stroke-red-500" data={sin} stroke-width="2"/>
+      <Polyline class="stroke-amber-500" data={cos}/>
+      <Polyline class="stroke-green-500" data={mix}/>
+    </g>
+  {/snippet}
 </Chart>

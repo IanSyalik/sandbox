@@ -3,10 +3,10 @@
   import CheckboxField from 'src/forms/CheckboxField.svelte'
   import type {EstonianAddress} from 'src/api/estonianAddressRegister'
 
-  let address: EstonianAddress
-  let showApartments = true
-  let searchApartments = true
-  let showNonAddressObjects = false
+  let address: EstonianAddress = $state()
+  let showApartments = $state(true)
+  let searchApartments = $state(true)
+  let showNonAddressObjects = $state(false)
 </script>
 
 <CheckboxField bind:checked={showApartments} label="Select apartments"/>

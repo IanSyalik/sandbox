@@ -1,7 +1,11 @@
 <script lang="ts">
 
-  export let items: string[] = []
-  export let activeTab = items[0]
+  interface Props {
+    items?: string[];
+    activeTab?: any;
+  }
+
+  let { items = [], activeTab = $bindable(items[0]) }: Props = $props();
 </script>
 
 <div class="border-b border-gray-200 mb-8">

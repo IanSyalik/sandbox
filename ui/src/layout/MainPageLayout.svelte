@@ -3,8 +3,19 @@
   import Container from 'src/layout/Container.svelte'
   import Header from 'src/layout/Header.svelte'
 
-  export let title = ''
-  export let width = 'normal'
+  interface Props {
+    title?: string;
+    width?: string;
+    header?: import('svelte').Snippet;
+    children?: import('svelte').Snippet;
+  }
+
+  let {
+    title = '',
+    width = 'normal',
+    header,
+    children
+  }: Props = $props();
 </script>
 
 <svelte:head>
@@ -21,10 +32,10 @@
     {#if title}
       <div class="mb-6 flex justify-between items-center">
         <h1 class="text-3xl font-extrabold flex gap-6">{title}</h1>
-        <slot name="header"/>
+        {@render header?.()}
       </div>
     {/if}
 
-    <slot/>
+    {@render children?.()}
   </Container>
 </div>

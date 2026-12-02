@@ -1,18 +1,35 @@
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import {_} from 'src/i18n'
   import type {FlyParams} from 'svelte/transition'
   import {fade, fly} from 'svelte/transition'
   import Icon from 'src/icons/Icon.svelte'
   import {onDestroy} from 'svelte'
 
-  export let title: string = ''
-  export let show: any|false = true
-  export let wide = false
-  export let flyParams: FlyParams = {y: 300, duration: window.e2eTest? 0 : 200}
+  interface Props {
+    title?: string;
+    show?: any|false;
+    wide?: boolean;
+    flyParams?: FlyParams;
+    children?: import('svelte').Snippet;
+  }
 
-  let modal: HTMLElement
-  $: if (modal) document.body.appendChild(modal)
-  $: document.body.classList.toggle('modal-open', show)
+  let {
+    title = '',
+    show = $bindable(true),
+    wide = false,
+    flyParams = {y: 300, duration: window.e2eTest? 0 : 200},
+    children
+  }: Props = $props();
+
+  let modal: HTMLElement = $state()
+  run(() => {
+    if (modal) document.body.appendChild(modal)
+  });
+  run(() => {
+    document.body.classList.toggle('modal-open', show)
+  });
 
   function close() {
     show = false
@@ -46,7 +63,7 @@
         </div>
 
         {#if title}<h3 class="mb-4">{title}</h3>{/if}
-        <slot/>
+        {@render children?.()}
       </div>
     </div>
   </div>

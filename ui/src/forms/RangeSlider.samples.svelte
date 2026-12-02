@@ -2,7 +2,7 @@
   import RangeSlider from 'src/forms/RangeSlider.svelte'
   import NumberField from 'src/forms/NumberField.svelte'
 
-  let range = 33
+  let range = $state(33)
 </script>
 
 <div class="w-64 common-grid">

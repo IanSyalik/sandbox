@@ -45,7 +45,7 @@
   }
 </script>
 
-<svelte:body on:click={handleOutsideClick} on:keyup={handleEscape} />
+<svelte:body onclick={handleOutsideClick} onkeyup={handleEscape} />
 
 <div class={wrapperClass} bind:this={wrapper}>
   <div onclick={() => (open = !open)} onkeyup={handleSpace} role="menu" tabindex="0" class={openerClass}>

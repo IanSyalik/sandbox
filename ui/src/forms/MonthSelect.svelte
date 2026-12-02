@@ -2,13 +2,25 @@
   import SelectField from './SelectField.svelte'
   import {lang} from '../i18n'
 
-  export let month: number|string = new Date().getMonth()
-  export let since = ''
-  export let until = ''
-  export let yearOption = ''
 
   const format = new Intl.DateTimeFormat(lang, {month: 'long'}).format
-  export let months = [...Array(12).keys()].indexBy(m => m, m => format(new Date(2021, m)))
+  interface Props {
+    month?: number|string;
+    since?: string;
+    until?: string;
+    yearOption?: string;
+    months?: any;
+    [key: string]: any
+  }
+
+  let {
+    month = $bindable(new Date().getMonth()),
+    since = $bindable(''),
+    until = $bindable(''),
+    yearOption = '',
+    months = $bindable([...Array(12).keys()].indexBy(m => m, m => format(new Date(2021, m)))),
+    ...rest
+  }: Props = $props();
   if (yearOption) months['year'] = yearOption
   setMonth(month as string)
 
@@ -23,4 +35,4 @@
   }
 </script>
 
-<SelectField options={months} bind:value={month} onchange={(e: FormEvent) => setMonth(e.currentTarget?.['value'])} {...$$restProps}/>
+<SelectField options={months} bind:value={month} onchange={(e: FormEvent) => setMonth(e.currentTarget?.['value'])} {...rest}/>
