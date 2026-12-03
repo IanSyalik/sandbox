@@ -17,7 +17,7 @@ beforeEach(() => {
     id: 'admin-id',
     firstName: 'Test',
     lastName: 'Admin',
-    email: 'admin@codeborne.com',
+    email: 'admin@example.com',
     role: Role.ADMIN
   } as User)
 })
