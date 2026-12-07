@@ -3,6 +3,9 @@
   // in this folder (the engine in ./lib is Liquid Glass UI's, MIT).
   import GlassButton from './GlassButton.svelte'
   import GlassCard from './GlassCard.svelte'
+  import GlassCheckbox from './GlassCheckbox.svelte'
+  import GlassSlider from './GlassSlider.svelte'
+  import GlassSwitch from './GlassSwitch.svelte'
   import GlassTabs from './GlassTabs.svelte'
   import {setGlassTempo, type GlassTempo} from './lib/engine'
 
@@ -33,6 +36,9 @@
   }
 
   let view = $state<'list' | 'grid'>('grid')
+
+  // One set of settings, shown on a light panel and a dark one.
+  const settings = $state({notify: true, airplane: false, remember: true, agree: false, volume: 60, brightness: 35})
 
   // The page's tempo: every label that changes comes in at it (a button's own `tempo` would win).
   let tempo = $state<GlassTempo>('default')
@@ -76,6 +82,30 @@
     <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>
     <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>
   </svg>
+{/snippet}
+
+{#snippet volumeLow()}
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H2.5v6H6l5 4V5Z"/>
+  </svg>
+{/snippet}
+
+{#snippet volumeHigh()}
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H2.5v6H6l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+  </svg>
+{/snippet}
+
+{#snippet panel(theme: 'light' | 'dark')}
+  <div class="panel panel-{theme}" data-theme={theme}>
+    <p class="panel-title">{theme === 'light' ? 'Светлая тема' : 'Тёмная тема'}</p>
+    <GlassSwitch label="Уведомления" description="Звук и баннеры" bind:checked={settings.notify}/>
+    <GlassSwitch label="Авиарежим" color="#ff9f0a" bind:checked={settings.airplane}/>
+    <GlassCheckbox label="Запомнить устройство" bind:checked={settings.remember}/>
+    <GlassCheckbox label="Согласен с условиями" shape="circle" color="#30d158" bind:checked={settings.agree}/>
+    <GlassSlider label="Громкость" startIcon={volumeLow} endIcon={volumeHigh} bind:value={settings.volume}/>
+    <GlassSlider label="Яркость" size="lg" color="#ff9f0a" bind:value={settings.brightness}/>
+  </div>
 {/snippet}
 
 {#snippet play()}
@@ -187,6 +217,16 @@
           {value: 'list', icon: list, 'aria-label': 'Списком'},
           {value: 'grid', icon: grid, 'aria-label': 'Плиткой'}
         ]}/>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage stage-controls">
+    <div class="stage-body">
+      <span class="label dark">Controls</span>
+      <div class="row panels">
+        {@render panel('light')}
+        {@render panel('dark')}
       </div>
     </div>
   </section>
@@ -442,6 +482,48 @@
 
   @media (prefers-reduced-motion: reduce) {
     .bars span { transition: none; }
+  }
+
+  .stage-controls {
+    background: linear-gradient(135deg, #f5f5f7, #dcdce4);
+  }
+
+  .panels {
+    width: 100%;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  /* The glass of the controls refracts its own drawing over --glass-surface, the panel's colour. */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 20rem;
+    max-width: 100%;
+    padding: 1.5rem;
+    border-radius: 24px;
+  }
+
+  .panel-light {
+    --glass-surface: #ececf0;
+    background: #ececf0;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+  }
+
+  .panel-dark {
+    --glass-surface: #17181c;
+    background: #17181c;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+  }
+
+  .panel-title {
+    margin: 0 0 0.25rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #8e8e93;
   }
 
   .credits {

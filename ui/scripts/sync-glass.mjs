@@ -8,7 +8,7 @@
 // effect, the whole layer, wrapped as `mountGlassLayer`. The pieces are found by what they say,
 // not by line numbers, and the script stops if one is not where it expects it.
 import {execFileSync} from 'node:child_process'
-import {copyFileSync, readFileSync, writeFileSync} from 'node:fs'
+import {copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
@@ -22,6 +22,13 @@ const to = join(dirname(fileURLToPath(import.meta.url)), '../src/pages/glass-ui/
 
 copyFileSync(join(from, 'engine.ts'), join(to, 'engine.ts'))
 copyFileSync(join(from, 'dom-snapshot.ts'), join(to, 'dom-snapshot.ts'))
+// The controls' renderer (Switch, Checkbox, RangeSlider): framework-free, copied as it is. Only its
+// React hook (useGlassCanvas) stays behind: glass-canvas.ts is ours. runtime.ts reaches the engine
+// as '../../engine', which is lib/engine.ts here too.
+mkdirSync(join(to, 'controls/glass'), {recursive: true})
+for (const file of readdirSync(join(from, 'controls/glass'))) {
+  if (file.endsWith('.ts') && file !== 'useGlassCanvas.ts') copyFileSync(join(from, 'controls/glass', file), join(to, 'controls/glass', file))
+}
 copyFileSync(join(repo, 'LICENSE'), join(to, 'LICENSE'))
 writeFileSync(join(to, 'UPSTREAM'), execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], {encoding: 'utf8'}))
 
