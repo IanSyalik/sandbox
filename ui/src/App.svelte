@@ -22,6 +22,11 @@
     <Route path="/"><HomePage/></Route>
     <Route path="/not-wedding"><NotWeddingPage/></Route>
     <Route path="/rabbit"><RabbitPage/></Route>
+    <Route path="/glass-ui">
+      {#await import('src/pages/glass-ui/GlassUIPage.svelte') then page}
+        <page.default/>
+      {/await}
+    </Route>
     <Route path="/samples/*path">
       {#snippet children({params})}
         {#await import('src/samples/SamplesPage.svelte')}

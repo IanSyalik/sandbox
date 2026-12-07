@@ -74,6 +74,29 @@
       <span class="cta cta-rabbit">Pre-order <span class="cta-arrow" aria-hidden="true">→</span></span>
     </div>
   </a>
+
+  <a href={path('glass-ui')} class="card card-glass" onclick={e => go(e, 'glass-ui')}>
+    <div class="card-top">
+      <span class="glass-brand">Glass<b>UI</b></span>
+      <span class="glass-chip">WebGL2</span>
+    </div>
+
+    <div class="glass-stage" aria-hidden="true">
+      <span class="glass-word">LIQUID</span>
+      <span class="glass-pill">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+        Play
+      </span>
+    </div>
+
+    <div class="card-bottom">
+      <div>
+        <span class="glass-eyebrow">Svelte · Liquid Glass</span>
+        <h2 class="glass-title">Стекло, которое<br>гнёт страницу</h2>
+      </div>
+      <span class="cta cta-glass">Открыть <span class="cta-arrow" aria-hidden="true">→</span></span>
+    </div>
+  </a>
 </main>
 
 <style>
@@ -84,9 +107,9 @@
     font-family: 'Inter', system-ui, sans-serif;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1200px) {
     .home {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 
@@ -104,7 +127,7 @@
     outline: none;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1200px) {
     .card {
       min-height: 100svh;
     }
@@ -127,12 +150,18 @@
     align-items: flex-end;
   }
 
-  @media (max-width: 639px) {
+  /* Narrow cards (a phone, or three columns side by side): the button goes under the text. */
+  @media (max-width: 639px), (min-width: 1200px) {
     .card-bottom {
       flex-direction: column;
       align-items: flex-start;
       gap: 1.25rem;
     }
+  }
+
+  @media (min-width: 1200px) {
+    .wedding-title { font-size: clamp(2.25rem, 3.4vw, 3.25rem); }
+    .rabbit-title, .glass-title { font-size: clamp(1.9rem, 2.6vw, 2.6rem); }
   }
 
   .cta {
@@ -295,7 +324,7 @@
     border-top: 1px solid #eee;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1200px) {
     .card-rabbit {
       border-top: 0;
       border-left: 1px solid #eee;
@@ -384,6 +413,124 @@
   .cta-rabbit .cta-arrow {
     background: #fff;
     color: #0a0a0a;
+  }
+
+  /* ---------- Glass UI ---------- */
+  .card-glass {
+    background:
+      linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 36px 36px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 36px 36px,
+      radial-gradient(circle at 25% 40%, rgb(255 55 95 / 0.75), transparent 40%),
+      radial-gradient(circle at 75% 35%, rgb(255 214 10 / 0.6), transparent 40%),
+      radial-gradient(circle at 55% 70%, rgb(10 132 255 / 0.75), transparent 45%),
+      #0b0b0d;
+    color: #f5f5f7;
+  }
+
+  .glass-brand {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .glass-chip {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 999px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+
+  .glass-stage {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 16rem;
+    margin: 1rem 0;
+  }
+
+  .glass-word {
+    position: absolute;
+    font-size: clamp(5rem, 16vw, 9rem);
+    font-weight: 900;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    color: rgb(255 255 255 / 0.92);
+  }
+
+  @media (min-width: 1200px) {
+    .glass-word {
+      font-size: clamp(5rem, 8vw, 9rem);
+    }
+  }
+
+  /* A CSS stand-in for the glass: the real one (WebGL2) lives on its own page. */
+  .glass-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 4rem;
+    padding: 0 2rem;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.45);
+    /* Half over the word, so the "glass" visibly sits on something. */
+    translate: 0 2.75rem;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04));
+    border: 1px solid rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.8), inset 0 -8px 18px rgb(0 0 0 / 0.18), 0 18px 40px -12px rgb(0 0 0 / 0.7);
+    backdrop-filter: blur(2px) saturate(1.8) brightness(0.8);
+    -webkit-backdrop-filter: blur(2px) saturate(1.8) brightness(0.8);
+    transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .glass-pill svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .card-glass:hover .glass-pill, .card-glass:focus-visible .glass-pill {
+    transform: scale(1.08);
+  }
+
+  .glass-eyebrow {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+
+  .glass-title {
+    margin: 0;
+    font-size: clamp(1.9rem, 5vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .cta-glass {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    backdrop-filter: blur(8px);
+  }
+
+  .cta-glass .cta-arrow {
+    background: #fff;
+    color: #0b0b0d;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-pill {
+      transition: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
