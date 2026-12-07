@@ -2,6 +2,7 @@
   // Glass UI — a playground for liquid glass in Svelte. Self-contained: everything it uses lives
   // in this folder (the engine in ./lib is Liquid Glass UI's, MIT).
   import GlassButton from './GlassButton.svelte'
+  import {setGlassTempo, type GlassTempo} from './lib/engine'
 
   const home = import.meta.env.BASE_URL
 
@@ -11,6 +12,16 @@
     await new Promise(resolve => setTimeout(resolve, 1500))
     deployed = true
   }
+
+  let liked = $state(false)
+
+  // The page's tempo: every label that changes comes in at it (a button's own `tempo` would win).
+  let tempo = $state<GlassTempo>('default')
+  function toggleTempo() {
+    tempo = tempo === 'quick' ? 'default' : 'quick'
+    setGlassTempo(tempo)
+  }
+  $effect(() => () => setGlassTempo('default'))
 </script>
 
 <svelte:head>
@@ -20,6 +31,18 @@
 {#snippet arrow()}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+{/snippet}
+
+{#snippet heart()}
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z"/>
+  </svg>
+{/snippet}
+
+{#snippet heartFilled()}
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z"/>
   </svg>
 {/snippet}
 
@@ -42,6 +65,12 @@
       Кнопки из жидкого стекла: преломляют то, что под ними, разбухают под курсором и пружинят.
       Наведи, нажми, зажми и потяни.
     </p>
+    <div class="intro-actions">
+      <GlassButton size="sm" onclick={toggleTempo} aria-pressed={tempo === 'quick'}>
+        {tempo === 'quick' ? 'Темп: быстрый' : 'Темп: обычный'}
+      </GlassButton>
+      <span class="hint">Смена надписи — по буквам из размытия. Быстрый темп: 250 мс вместо 400.</span>
+    </div>
   </section>
 
   <section class="stage stage-color">
@@ -51,6 +80,9 @@
       <div class="row">
         <GlassButton size="xl" tint={0.15} icon={play} iconPosition="start">Play</GlassButton>
         <GlassButton size="lg" tint={0.15} icon={arrow}>Get started</GlassButton>
+        <GlassButton size="lg" tint={0.15} href="https://liquidglass.onemorethink.dev/docs" target="_blank" rel="noreferrer">
+          Docs ↗
+        </GlassButton>
       </div>
     </div>
   </section>
@@ -65,6 +97,10 @@
         <GlassButton material="tinted" color="#ff375f" size="lg" onclick={deploy}>
           {deployed ? 'Готово ✓' : 'Deploy'}
         </GlassButton>
+        <GlassButton material="tinted" color="#bf5af2" size="lg" iconPosition="start"
+                     icon={liked ? heartFilled : heart} onclick={() => (liked = !liked)} aria-pressed={liked}>
+          {liked ? 'В избранном' : 'Нравится'}
+        </GlassButton>
       </div>
     </div>
   </section>
@@ -77,6 +113,7 @@
         <GlassButton size="md" tint={0.25}>Medium</GlassButton>
         <GlassButton size="lg" tint={0.25}>Large</GlassButton>
         <GlassButton size="xl" tint={0.25}>Extra</GlassButton>
+        <GlassButton size="lg" tint={0.25} radius="14px">Corners</GlassButton>
       </div>
     </div>
   </section>
@@ -128,6 +165,19 @@
     color: #a1a1aa;
   }
 
+  .intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1.75rem;
+  }
+
+  .hint {
+    font-size: 0.85rem;
+    color: #8e8e93;
+  }
+
   h1 {
     margin: 0;
     font-size: clamp(3rem, 10vw, 6rem);
@@ -159,9 +209,6 @@
 
   .row {
     position: relative;
-  }
-
-  .row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
